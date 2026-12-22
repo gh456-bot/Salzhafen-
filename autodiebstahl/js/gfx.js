@@ -13,7 +13,7 @@ class Gfx {
       a.updateGtaoMaterial({ radius: 1.1, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: q > 2 ? 16 : 10, distanceFallOff: 1, screenSpaceRadius: false }); a.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 10 }); a.blendIntensity = .95;
       a.overrideVisibility = function () { const m = this._visibilityCache; this.scene.traverse(o => { m.set(o, o.visible); if (o.isPoints || o.isLine || o.isSprite || o.material && (o.material.transparent || o === sky)) o.visible = false; }); }; this.passes.push(a);
     }
-    this.passes.push(new L.UnrealBloomPass(new T.Vector2(w / 2, h / 2), .32, .55, .95), new L.OutputPass);
+    this.passes.push(new L.UnrealBloomPass(new T.Vector2(w / 2, h / 2), .28, .5, 1.25), new L.OutputPass);
     this.grade = new L.ShaderPass({ uniforms: { tDiffuse: { value: null }, blur: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float blur,t;void main(){vec2 d=u-.5;float r=dot(d,d);vec3 c=texture2D(tDiffuse,u).rgb;
 if(blur>.001){float k=blur*smoothstep(.06,.4,r);for(int i=1;i<7;i++)c+=texture2D(tDiffuse,u-d*k*float(i)/6.).rgb;c/=7.;}
