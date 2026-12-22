@@ -159,9 +159,15 @@ function dropCar(c) { scene.remove(c.mv.g); cars.splice(cars.indexOf(c), 1); if 
 const fwd = c => c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h), spd = c => Math.hypot(c.vx, c.vz);
 function drive(c, dt, thr, st, hand, nitro) {
   const s = c.s, maxV = s.top * (1 + c.up.m * .09) * (nitro ? 1.3 : 1), acc = s.acc * (1 + c.up.m * .2) * (nitro ? 1.9 : 1) * (c.hp < 30 ? .7 : 1);
-  c.steer += clamp(st - c.steer, -dt * 5.5, dt * 5.5);
-  let vf = fwd(c); const grip = 15 * s.grip * (1 + c.up.g * .18) * (hand ? 1.35 : 1);
+  let vf = fwd(c); const mine = c === me.car, av = Math.abs(vf), sr = !mine ? 5.5 : Math.abs(st) < Math.abs(c.steer) || st * c.steer < 0 ? 16 : lerp(11, 8, clamp(av / 35, 0, 1));   // zurück zur Mitte geht schneller als einschlagen
+  c.steer += clamp(st - c.steer, -dt * sr, dt * sr);
+  const grip = 15 * s.grip * (1 + c.up.g * .18) * (hand ? 1.35 : 1);
   let yaw = vf / s.wb * Math.tan(c.steer * .62 / (1 + Math.abs(vf) * .035)); const lim = grip / Math.max(Math.abs(vf), 3); yaw = clamp(yaw, -lim, lim);
+  if (mine) {                                                          // Stick teilt den ganzen Bereich bis zur Haftgrenze auf, statt bei Tempo sofort anzuschlagen
+    const full = Math.min(av / s.wb * Math.tan(.62 / (1 + av * .012)), lim * (hand ? 1.3 : 1.2)); yaw = Math.sign(vf) * full * c.steer;
+    c.str = Math.abs(st) < .04 ? (c.str || 0) + dt : 0; if (c.str > .35 && vf > 7 && !hand) { const q = Math.PI / 2, d = Math.round(c.h / q) * q - c.h; if (Math.abs(d) < .1) yaw += d * .9; }   // kleine Hilfe: ohne Lenken parallel zur Straße ausrichten
+    c.yr = (c.yr || 0) + (yaw - (c.yr || 0)) * (1 - Math.exp(-(hand ? 14 : 22) * dt)); yaw = c.yr;
+  } else c.yr = yaw;
   c.h += yaw * dt; const fx = Math.sin(c.h), fz = Math.cos(c.h); vf = c.vx * fx + c.vz * fz; let vr = c.vx * -fz + c.vz * fx;
   if (thr > 0) vf += vf < -.5 ? 26 * dt : Math.max(0, acc * (1 - vf / maxV)) * thr * dt; else if (thr < 0) vf = vf > .6 ? Math.max(0, vf + thr * 27 * dt) : Math.max(vf + thr * 9 * dt, -11);
   if (!thr) vf -= clamp(vf, -1, 1) * 2.2 * dt; vf -= vf * (.05 + (vf > maxV ? .6 : 0)) * dt; if (hand) vf -= clamp(vf, -1, 1) * 7 * dt;
@@ -199,7 +205,7 @@ function carHits() {
 function place(c, dt) {
   const m = c.mv, vf = fwd(c); m.g.position.set(c.x, lerp(m.g.position.y, groundY(c.x, c.z), dt ? .35 : 1), c.z); m.g.rotation.y = c.h;
   c.roll = lerp(c.roll, clamp((c.lat || 0) * -.0045, -.075, .075), .12); c.dive = lerp(c.dive, clamp((c.lon || 0) * -.022, -.03, .03), .1); m.body.rotation.set(c.dive, 0, c.roll);
-  c.spin = (c.spin || 0) + vf * dt / c.s.r; m.wheels.forEach((w, i) => { w.rotation.x = c.spin; if (i < 2) w.rotation.y = c.steer * .5; });
+  c.spin = (c.spin || 0) + vf * dt / c.s.r; m.wheels.forEach((w, i) => { w.rotation.x = c.spin; if (i < 2) w.rotation.y = c.steer * .55 / (1 + Math.abs(vf) * .02); });
   m.tail.material = c.braking && c.role ? CM.brake : CM.tail; m.beam.visible = night > .3 && !!c.role && c.hp > 0; m.man.visible = !!c.role;
   if (m.ba) { m.ba.material = c.alarm ? CM.blueA : CM.off; m.bb.material = c.alarm ? CM.blueB : CM.off; }
   if (c.hp < 45 && Math.random() < dt * (c.hp < 1 ? 16 : 7)) puff(c.x + Math.sin(c.h) * c.s.L * .36, 1.1, c.z + Math.cos(c.h) * c.s.L * .36, c.hp < 15 ? 0x222222 : 0x999999, 1.5, 1.6, 1.8);
@@ -360,7 +366,7 @@ function homeCar() { if (cars.some(c => c.keep)) return; const g = G.garage; if 
 function stepMe(dt) {
   const c = me.car;
   if (c) {
-    const kx = (K.KeyA ? 1 : 0) - (K.KeyD ? 1 : 0), st = clamp(kx - J.x * 1.15 - Pad.x * Math.abs(Pad.x) ** .5 * Store.set.steer / 100, -1, 1), dead = c.hp <= 0 || out, thr = dead ? 0 : clamp((K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0) + Pad.gas - Pad.brk, -1, 1), hand = !!K.Space, nit = K.ShiftLeft && c.nitro > .02 && thr > 0; c.nitro = clamp(c.nitro + (nit ? -dt * .3 : dt * .045), 0, 1);
+    const kx = (K.KeyA ? 1 : 0) - (K.KeyD ? 1 : 0), st = clamp(kx - J.x * 1.15 - Pad.x * Math.abs(Pad.x) ** .35 * Store.set.steer / 100, -1, 1), dead = c.hp <= 0 || out, thr = dead ? 0 : clamp((K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0) + Pad.gas - Pad.brk, -1, 1), hand = !!K.Space, nit = K.ShiftLeft && c.nitro > .02 && thr > 0; c.nitro = clamp(c.nitro + (nit ? -dt * .3 : dt * .045), 0, 1);
     for (let i = 0; i < 2; i++) drive(c, dt / 2, thr, st, hand, nit); me.x = c.x; me.z = c.z; me.y = 0; me.h = c.h; const v = Math.abs(fwd(c));
     const sk = c.slip > 4.5 || hand && v > 5 || thr > 0 && v < 6 && c.s.acc > 16; if (sk && v > 1) for (const d of [-1, 1]) { const x = c.x - Math.sin(c.h) * c.s.wb / 2 + Math.cos(c.h) * d * .75, z = c.z - Math.cos(c.h) * c.s.wb / 2 - Math.sin(c.h) * d * .75; skidAt(x, z, Math.atan2(c.vx, c.vz), Math.max(.4, spd(c) * dt * 1.4)); if (Math.random() < .35) puff(x, .3, z, 0xdddddd, 1.1, .8, .6); }
     if (nit) for (const d of [-1, 1]) puff(c.x - Math.sin(c.h) * c.s.L / 2 + Math.cos(c.h) * d * .5, .4, c.z - Math.cos(c.h) * c.s.L / 2 - Math.sin(c.h) * d * .5, 0x4cc9f0, .5, .18, 0, 0);
