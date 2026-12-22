@@ -31,7 +31,7 @@ addEventListener('keydown', e => {
   const k = MAP[e.code] || e.code; if (/^(Key[WASD]|Space)$/.test(k) && G.on && !G.paused) e.preventDefault(); if (e.repeat || !G.on) return; K[k] = 1; press(k);
 });
 addEventListener('keydown', e => { Pad.used = false; if (!menuOpen && !titleOpen) return; if (Pad.listen) { if (e.code === 'Escape') { Pad.listen = null; padMenu(); } return; } const d = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.code]; if (d) { e.preventDefault(); nav(d); } else if (e.code === 'Escape' && !G.on) nav('back'); });
-for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { Snd.init(); Snd.c?.resume?.(); try { window.focus(); } catch { } });
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { Snd.init(); Snd.c?.resume?.(); if (!IOS) try { window.focus(); } catch { } });
 addEventListener('keyup', e => { K[MAP[e.code] || e.code] = 0; }); addEventListener('blur', () => { for (const k in K) K[k] = 0; });
 function press(k) {
   if (k === 'KeyP' || k === 'Escape') { if (dial) return dialEnd(); return menuOpen ? (backFn || closeMenu)() : pause(); }
@@ -71,7 +71,7 @@ function menu(title, rows, note, back, focus) {
   if (note) { const n = document.createElement('p'); n.style.margin = 0; n.textContent = note; p.append(n); }
   $('#menu').hidden = false; if (!G.on) $('#title').classList.add('sub'); menuOpen = G.paused = true; backFn = back || null; document.exitPointerLock?.(); if (G.on) Snd.mute(true); rowsInto(p, rows, focus);
 }
-function closeMenu() { $('#menu').hidden = true; $('#title').classList.remove('sub'); menuOpen = G.paused = false; backFn = null; Pad.listen = null; padLive = null; Snd.mute(false); for (const k in K) K[k] = 0; if (!G.on) mainMenu(); }
+function closeMenu() { $('#menu').hidden = true; $('#title').classList.remove('sub'); menuOpen = G.paused = false; backFn = null; Pad.listen = null; padLive = null; Snd.mute(false); for (const k in K) K[k] = 0; if (G.on) cv.focus({ preventScroll: true }); else mainMenu(); }
 function nav(d) {
   const p = menuOpen ? $('#menu .panel') : $('#title nav'), l = [...p.querySelectorAll('.row:not(:disabled)')]; if (!l.length) return; const i = l.indexOf(document.activeElement);
   if (d === 'back') { if (menuOpen) (backFn || closeMenu)(); } else if (d === 'ok') (i < 0 ? l[0] : l[i]).click(); else if (d === 'left' || d === 'right') l[i]?._adj?.(d === 'left' ? -1 : 1); else l[i < 0 ? 0 : (i + (d === 'up' ? -1 : 1) + l.length) % l.length].focus();
@@ -106,7 +106,7 @@ let padLive = null;
 function padMenu(f, from = home) {
   const S = Store.set, on = Pad.gp, up = i => { Store.settings(); padMenu(i, from); }, num = (i, t, k, a, b, st) => [t, S[k] + ' %', null, false, (d, w) => { S[k] += d * st; if (S[k] > b) S[k] = w ? a : b; if (S[k] < a) S[k] = a; up(i); }];
   menu('Controller', [...ACTS.map(([k, t], i) => [t, Pad.name(Pad.btn(k)), () => { padMenu(i, from); const r = document.querySelectorAll('#menu .row')[i].lastChild; r.textContent = 'Jetzt Knopf drücken …'; Pad.listen = b => { Pad.assign(k, b); padMenu(i, from); }; }, !on]),
-    num(ACTS.length, 'Lenkung', 'steer', 40, 160, 20), num(ACTS.length + 1, 'Totzone der Sticks', 'dead', 5, 40, 5), ['Vibration', S.vib ? 'an' : 'aus', null, false, () => { S.vib = !S.vib; up(ACTS.length + 2); if (S.vib) Pad.rumble(.7, 200); }], ['Alles auf Standard', '', () => { S.map = {}; S.dead = 15; S.steer = 100; S.vib = true; up(ACTS.length + 3); }], back(from)],
+    num(ACTS.length, 'Lenkung', 'steer', 40, 160, 20), num(ACTS.length + 1, 'Totzone der Sticks', 'dead', 5, 40, 5), ['Vibration', S[VIB] ? 'an' : 'aus', null, false, () => { S[VIB] = !S[VIB]; up(ACTS.length + 2); if (S[VIB]) Pad.rumble(.7, 200); }], ['Alles auf Standard', '', () => { S.map = {}; S.dead = 15; S.steer = 100; S.vib = true; S.vibI = false; up(ACTS.length + 3); }], back(from)],
     Pad.why(), from, f);
   const c = document.createElement('canvas'); c.width = 920; c.height = 380; c.className = 'pad'; $('#menu .panel').insertBefore(c, $('#menu .row')); padLive = { c, on: !!on, f, from };
 }
@@ -118,14 +118,19 @@ function help() {
 /* ---------- Controller im Spiel ---------- */
 let padSeen = false, padUI = false;                                 // mit Controller: Bildschirmtasten weg, Anzeige wie am Computer
 function touchUI() {
-  if (!Pad.gp) padSeen = false; else if (Pad.used) padSeen = true; if (padSeen === padUI) return; padUI = padSeen;
+  if (!Pad.gp || Pad.frozen) padSeen = false; else if (Pad.used) padSeen = true; if (padSeen === padUI) return; padUI = padSeen;
   if (!TOUCH) return; document.body.classList.toggle('touch', !padUI); document.body.classList.toggle('padplay', padUI); J.x = J.y = 0; $('#stick i').style.transform = ''; for (const k in K) K[k] = 0; for (const b of document.querySelectorAll('#btns .held')) b.classList.remove('held');
 }
-let navT = 0, navD = '';
+let navT = 0, navD = '', froze = false, hung = false;
+// Bildschirm wach halten: ohne Berührung würde sich das Handy sonst sperren und den Controller abhängen
+let wake = null, wakeBusy = false;
+setInterval(async () => { const on = G.on && !G.paused && !document.hidden; if (wakeBusy || !navigator.wakeLock || on === !!wake) return; wakeBusy = true; try { if (on) { const w = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wake === w) wake = null; }); wake = w; } else { const w = wake; wake = null; await w.release(); } } catch { } wakeBusy = false; }, 2000);
 function padFrame(dt) {
   const was = !!Pad.gp, wasB = Pad.blocked, down = Pad.poll(), S = Store.set; touchUI(); if (wasB !== Pad.blocked && was === !!Pad.gp) { if (padLive) padMenu(padLive.f, padLive.from); else if (!G.on && !menuOpen) mainMenu(); }
   if (was !== !!Pad.gp) { if (!Pad.gp && G.on && !G.paused && was) { pause(); toast('Controller getrennt', 2); } else if (padLive) padMenu(padLive.f, padLive.from); else if (!G.on && !menuOpen) mainMenu(); if (Pad.gp && G.on && !G.paused) toast('Controller verbunden', 2); }
-  if (padLive && menuOpen) Pad.draw(padLive.c); if (!Pad.gp) return;
+  if (Pad.frozen !== froze) { froze = Pad.frozen; if (padLive) padMenu(padLive.f, padLive.from); else if (froze) toast('Controller hängt. Tippe auf den Bildschirm!', 4); else { toast('Controller ist wieder da.', 2); if (hung && menuOpen) closeMenu(); } if (froze) for (const k in Pad.own) { K[k] = 0; Pad.own[k] = 0; } hung = false; }
+  if (froze && G.on && !G.paused && !hung && performance.now() - Pad.frozenT > 1200) { hung = true; menu('Controller hängt', [['Weiterspielen', '', () => { Pad.sigT = performance.now(); closeMenu(); }], ['Zum Hauptmenü', '', () => toTitle()]], 'Dein Handy gibt keine neuen Signale weiter. Tippe auf den Bildschirm und beweg dann den Stick. Hilft das nicht: Controller aus- und wieder einschalten. Bis dahin kannst du mit den Tasten auf dem Bildschirm spielen.', closeMenu); }
+  if (padLive && menuOpen) Pad.draw(padLive.c); if (!Pad.gp || Pad.frozen) return;
   if (menuOpen || !G.on) {
     const d = down.includes(12) ? 'up' : down.includes(13) ? 'down' : down.includes(14) ? 'left' : down.includes(15) ? 'right' : '', a = Pad.listen ? '' : Pad.y < -.55 ? 'up' : Pad.y > .55 ? 'down' : Pad.x < -.6 ? 'left' : Pad.x > .6 ? 'right' : ''; navT -= dt; if (a !== navD) { navD = a; navT = 0; }
     if (d) nav(d); else if (a && navT <= 0) { navT = .22; nav(a); } else if (down.includes(0)) nav('ok'); else if (down.includes(1) || down.includes(9) && menuOpen) nav('back'); return;
@@ -505,7 +510,7 @@ function world(d) {                                                 // Stadt fri
   homeCar(); if (!G.goal && !me.car) showCar(); traffic(true); look.yaw = me.h; look.pitch = .28; look.idle = 9; btMode = '';
 }
 function begin(n, d) {
-  Store.slot = n; world(d); G.on = true; titleOpen = false; $('#title').hidden = true; $('#hud').hidden = false; if (TOUCH) $('#touch').hidden = false; closeMenu(); buttons(); Snd.init(); Snd.c?.resume?.(); camera(0, true); document.activeElement?.blur();
+  Store.slot = n; world(d); G.on = true; titleOpen = false; $('#title').hidden = true; $('#hud').hidden = false; if (TOUCH) $('#touch').hidden = false; closeMenu(); buttons(); Snd.init(); Snd.c?.resume?.(); camera(0, true);
 }
 function load(n) { const d = Store.ok(n); if (!d) return; begin(n, d); toast('Willkommen zurück in Blechstadt!'); }
 function fresh(n) { begin(n, {}); save(); toast('Da vorne steht ein Zuffen 9X. Der gehört gleich dir.', 4); }

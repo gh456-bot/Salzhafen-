@@ -1,7 +1,7 @@
 // Einstellungen und drei Speicherplätze. Lokal im Browser, dazu Abgleich mit dem Konto, wenn verfügbar.
 const Store = {
   slot: 1, slots: {}, hold: {}, cloud: null, changed: () => { }, running: () => false,
-  def: { quality: 'auto', vol: 80, look: 100, invert: false, dead: 15, steer: 100, vib: true, map: {} },
+  def: { quality: 'auto', vol: 80, look: 100, invert: false, dead: 15, steer: 100, vib: true, vibI: false, map: {} },
   read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
   init() {
