@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Autodiebstahl</title><link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="Autodiebstahl ist ein 3D-Autospiel mit offener Stadt im Browser. Man klaut Autos, raubt drei Banken aus, knackt Tresore und hängt die Polizei ab. Mit Hauptmenü, drei Speicherplätzen, Grafikstufen und frei belegbarem Controller. Menüs und Anzeigen sehen aus wie deutsche Straßenschilder. Auch bekannt als Open-World-Gangsterspiel, ähnlich wie GTA.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Autodiebstahl"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0a4da3;--yellow:#f6c500;--ink:#111418;--red:#c1121f;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fc0dc;color:#fff;font:600 18px/1.25 "Barlow Condensed","Arial Narrow",Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.sign{background:var(--blue);border-radius:9px;box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 4px #fff;padding:10px 16px}
+#hud{position:fixed;inset:0;pointer-events:none}
+#goal{position:absolute;left:14px;top:14px;max-width:min(330px,46vw)}#goal b{display:block;font-size:22px;line-height:1.1}
+#right{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:7px;text-align:right;background:#111418b8;border-radius:11px;padding:10px 13px}
+#stars{display:flex;gap:3px;height:28px}#stars i{width:28px;height:28px;background:#fff4;clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,79% 92%,50% 71%,21% 92%,31% 57%,2% 35%,38% 35%)}
+#stars i.on{background:var(--yellow)}#stars.lost i.on{animation:bl .5s steps(2) infinite}@keyframes bl{50%{background:#fff8}}
+#cash{font-size:34px;font-weight:800;line-height:1;text-shadow:0 2px 0 #0008,0 0 8px #0006}
+#loot{background:var(--yellow);color:var(--ink);border-radius:7px;padding:3px 10px;font-weight:700}
+#hp{width:150px;height:12px;border:2px solid #fff;border-radius:6px;background:#0006;overflow:hidden}#hp i{display:block;height:100%;background:#e63946}
+#map{position:absolute;left:14px;bottom:14px;width:176px;height:176px;border-radius:50%;border:4px solid #fff;background:#333;box-shadow:0 2px 10px #0006}
+#speed{position:absolute;right:18px;bottom:18px;width:128px;height:128px;border-radius:50%;background:#fff;color:var(--ink);border:13px solid var(--red);display:grid;place-content:center;text-align:center;line-height:1}
+#speed b{font-size:44px;font-weight:800}#speed span{font-size:15px}
+#car{position:absolute;right:160px;bottom:24px;text-align:right;text-shadow:0 1px 4px #000}#car b{font-size:24px;display:block}#car .bar{width:140px;height:9px;border:2px solid #fff;border-radius:5px;margin:5px 0 0 auto;background:#0006;overflow:hidden}#car .bar i{display:block;height:100%;background:#fff}#car .n i{background:#4cc9f0}
+#prompt{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;white-space:nowrap}
+#prompt div{background:#111418d9;border-radius:8px;padding:7px 14px}kbd{font:inherit;font-weight:800;background:#fff;color:var(--ink);border-radius:5px;padding:1px 9px;margin-right:7px}
+#hold{width:190px;height:12px;border-radius:6px;border:2px solid #fff;background:#0007;overflow:hidden}#hold i{display:block;height:100%;background:var(--yellow)}
+#toast{position:absolute;left:50%;top:19%;transform:translateX(-50%);width:max-content;max-width:min(560px,92vw);text-align:center;font-size:23px;background:var(--yellow);color:var(--ink);border-radius:9px;box-shadow:inset 0 0 0 3px var(--yellow),inset 0 0 0 5px var(--ink);padding:12px 24px;transition:opacity .25s;opacity:0}
+#bust{position:absolute;left:50%;top:12%;transform:translateX(-50%);background:var(--red);border-radius:8px;padding:6px 18px;font-size:24px;font-weight:800}
+.full{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto}
+#title{place-items:start;align-content:space-between;gap:18px;padding:clamp(16px,4vw,48px);background:linear-gradient(90deg,#0a1c3a88,#0a1c3a00 60%)}
+.ort{background:var(--yellow);color:var(--ink);border-radius:14px;box-shadow:inset 0 0 0 4px var(--yellow),inset 0 0 0 9px var(--ink),0 14px 40px #0007;padding:24px 44px 20px;text-align:center}
+.ort h1{margin:0;font-size:clamp(40px,7.4vw,86px);line-height:.95;font-weight:800}.ort p{margin:6px 0 0;font-size:clamp(19px,2.4vw,26px)}
+#title nav{width:min(400px,100%);display:grid;background:var(--blue);border-radius:14px;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 6px #fff,0 14px 40px #0007;padding:16px}
+#title.sub>*{visibility:hidden}#title nav .row{background:none;font-size:24px;font-weight:700}#title nav .row span+span{font-size:17px;opacity:.9}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}.keys dt{text-align:right}.keys dd{margin:0}.keys kbd{margin:0}
+.panel{background:var(--blue);border-radius:14px;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 6px #fff,0 14px 50px #0009;padding:26px 28px;display:grid;gap:7px;width:min(560px,100%)}.panel h2{margin:0 0 4px;font-size:38px;line-height:1.05}.panel p{padding-bottom:6px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#ffffff1c;border-radius:9px;padding:8px 14px;min-height:46px;text-align:left;width:100%}.row span+span{text-align:right}.row:hover,#title nav .row:hover{background:#ffffff38}.row:focus,#title nav .row:focus{background:#fff;color:var(--blue);outline:0}.row:disabled{opacity:.5;cursor:default}
+.row.adj span+span::before{content:"‹ "}.row.adj span+span::after{content:" ›"}
+.pad{width:100%;max-width:400px;height:auto;justify-self:center}
+#share{position:fixed;right:14px;top:14px}
+.link{background:none;text-decoration:underline;padding:10px;min-height:44px}
+#safe{background:#0007}#menu{z-index:5;align-items:safe center}#fade{z-index:6}#dial{width:min(330px,78vw);height:auto;touch-action:none}
+#fade{position:fixed;inset:0;background:#0a0d12;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s;font-size:26px}#fade b{font-size:clamp(48px,10vw,90px);line-height:1}
+#touch{position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;left:18px;bottom:18px;width:136px;height:136px;border-radius:50%;background:#0004;border:3px solid #fff9;pointer-events:auto;touch-action:none}#stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fffd}
+#btns{position:absolute;right:14px;bottom:16px;display:grid;grid-template-columns:repeat(3,68px);gap:9px;direction:rtl}#btns button{direction:ltr;width:68px;height:68px;border-radius:50%;background:#0a4da3cc;border:3px solid #fff;font-size:15px;font-weight:700;pointer-events:auto;padding:0}#btns button.held{background:var(--yellow);color:var(--ink)}
+#pause{position:absolute;right:14px;top:176px;width:44px;height:44px;border-radius:9px;background:#0007;pointer-events:auto;font-weight:800}
+.touch #map{width:112px;height:112px;left:14px;top:134px;bottom:auto}.touch #speed{width:78px;height:78px;border-width:8px;right:auto;left:47px;bottom:168px}.touch #toast{top:34%;font-size:19px}.touch #speed b{font-size:26px}.touch #speed span{display:none}.touch #car{display:none}.touch #prompt{bottom:250px;font-size:16px}.touch #goal{font-size:15px;padding:8px 12px}.touch #goal b{font-size:18px}
+@media(max-height:480px){.touch #speed{left:172px;bottom:22px}.touch #pause{right:220px;top:14px}.touch #prompt{bottom:24px}.touch #map{top:96px;width:92px;height:92px}#title{grid-template-columns:auto minmax(0,1fr);align-items:start}.ort{padding:14px 26px 12px}.ort h1{font-size:40px}}
+.padplay #touch{display:none}
+@media(max-width:560px){#goal{max-width:44vw;font-size:15px;padding:8px 12px}#goal b{font-size:18px}.padplay #car{display:none}.padplay #prompt{bottom:215px;font-size:16px}.padplay #toast{top:26%;font-size:19px}#title{place-items:end center}.ort{align-self:start;padding:22px 26px 18px}.panel{padding:20px 16px}.panel h2{font-size:32px}}
+</style></head><body>
+<canvas id="view" aria-label="Spielwelt"></canvas>
+<div id="hud" hidden>
+ <div id="goal" class="sign"><b></b><span></span></div>
+ <div id="right"><div id="stars"><i></i><i></i><i></i><i></i><i></i></div><div id="cash"></div><div id="loot"></div><div id="hp"><i></i></div></div>
+ <canvas id="map" width="352" height="352"></canvas>
+ <div id="car"><b></b><span id="radio"></span><div class="bar"><i></i></div><div class="bar n"><i></i></div></div>
+ <div id="speed"><b>0</b><span>km/h</span></div>
+ <div id="bust" hidden>Gleich haben sie dich!</div>
+ <div id="prompt"></div><div id="toast" role="status"></div>
+</div>
+<div id="touch" hidden><div id="stick"><i></i></div><div id="btns"></div><button id="pause" aria-label="Pause">II</button></div>
+<div id="safe" class="full" hidden><div style="text-align:center"><canvas id="dial" width="660" height="660"></canvas><p style="margin:6px 0 0;font-size:22px">Tippe oder drücke <kbd>E</kbd>, wenn der Zeiger im gelben Feld ist</p><button class="link" id="nosafe">Abbrechen</button></div></div>
+<div id="menu" class="full" hidden><div class="panel"></div></div>
+<div id="title" class="full"><div class="ort"><h1>Autodiebstahl</h1><p>Kreis Blechstadt</p></div><nav aria-label="Hauptmenü"><p id="loading" style="margin:8px;font-size:22px">Die Stadt wird gebaut …</p></nav><claude-share id="share"></claude-share></div>
+<div id="fade"><b></b><span></span></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+const say = t => { const e = document.getElementById('loading'); if (e) e.textContent = t; };
+try {
+  window.THREE = await import('three');
+  const P = 'three/addons/postprocessing/', L = await Promise.all(['EffectComposer', 'RenderPass', 'GTAOPass', 'UnrealBloomPass', 'OutputPass', 'ShaderPass'].map(n => import(P + n + '.js'))).catch(() => null);
+  if (L) window.FX = Object.assign({}, ...L);                          // ohne Effekte läuft das Spiel trotzdem
+  await Promise.race([document.fonts.load('700 25px "Barlow Condensed"', 'A'), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
+  for (const f of ['store', 'world', 'cars', 'sound', 'pad', 'gfx', 'game']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/' + f + '.js'; s.onload = ok; s.onerror = no; document.body.append(s); });
+  if (!window.spiel) throw new Error('Start fehlgeschlagen');
+} catch (e) { console.error(e); say('Das Spiel konnte nicht starten. Lade die Seite neu oder nimm einen Browser mit WebGL, zum Beispiel Chrome.'); }
+</script>
+</body></html>
