@@ -185,7 +185,7 @@ function speckle(S, base, n, spread, size, extra) {                 // Farb-, HÃ
   for (let i = 0; i < n; i++) { const x = Math.random() * S, y = Math.random() * S, v = Math.random(), q = 1 + Math.random() * size; c.fillStyle = v < .5 ? `rgba(0,0,0,${spread * Math.random()})` : `rgba(255,255,255,${spread * .8 * Math.random()})`; c.fillRect(x, y, q, q); h.fillStyle = grey(70 + Math.random() * 120 | 0); h.fillRect(x, y, q, q); }
   extra?.(c, h, r, S); return { map: wrapTex(cc, true), normalMap: normalTex(hc, 1.3), roughnessMap: wrapTex(rc) };
 }
-const asphalt = speckle(1024, '#504d4a', 90000, .19, 2.2, (c, h, r, S) => {
+const asphalt = speckle(1024, '#5a5651', 90000, .19, 2.2, (c, h, r, S) => {
   for (let i = 0; i < 26; i++) { const x = Math.random() * S, y = Math.random() * S, q = 40 + Math.random() * 120, k = r.createRadialGradient(x, y, 0, x, y, q), l = c.createRadialGradient(x, y, 0, x, y, q); k.addColorStop(0, 'rgba(165,165,165,.6)'); k.addColorStop(1, 'rgba(165,165,165,0)'); r.fillStyle = k; r.fillRect(0, 0, S, S); l.addColorStop(0, 'rgba(18,17,16,.2)'); l.addColorStop(1, 'rgba(18,19,22,0)'); c.fillStyle = l; c.fillRect(0, 0, S, S); }
   c.strokeStyle = 'rgba(16,17,19,.75)'; h.strokeStyle = grey(35); for (let i = 0; i < 9; i++) { let x = 120 + Math.random() * 780, y = 120 + Math.random() * 780, a = Math.random() * 7; c.lineWidth = h.lineWidth = 1.5 + Math.random() * 2.5; c.beginPath(); h.beginPath(); c.moveTo(x, y); h.moveTo(x, y); for (let j = 0; j < 14; j++) { a += (Math.random() - .5) * 1.1; x += Math.cos(a) * 14; y += Math.sin(a) * 14; c.lineTo(x, y); h.lineTo(x, y); } c.stroke(); h.stroke(); }
 });
@@ -363,7 +363,7 @@ const cashMat = [new T.MeshLambertMaterial({ color: 0x5fa777 }), new T.MeshStand
 const lights = { ns: [], ew: [] };
 const seaMat = new T.MeshStandardMaterial({ color: 0x1c5a70, roughness: .12, metalness: .1, normalMap: waves, normalScale: new T.Vector2(.5, .5) }); waves.repeat.set(110, 110);
 (function build() {
-  const land = new T.Mesh(new T.PlaneGeometry(W + 40, W + 40), new T.MeshStandardMaterial({ ...asphalt, metalness: 0 })); for (const t of Object.values(asphalt)) t.repeat.set(50, 50);
+  const land = new T.Mesh(new T.PlaneGeometry(W + 40, W + 40), new T.MeshStandardMaterial({ ...asphalt, metalness: 0, color: 0xfff6ea, envMapIntensity: .95 })); for (const t of Object.values(asphalt)) t.repeat.set(50, 50);
   land.rotation.x = -Math.PI / 2; land.position.set(W / 2, 0, W / 2); land.receiveShadow = true; scene.add(land);
   const sea = new T.Mesh(new T.PlaneGeometry(3000, 3000), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(W / 2, -2.5, W / 2); scene.add(sea);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) buildBlock(PLAN[j][i], i, j);

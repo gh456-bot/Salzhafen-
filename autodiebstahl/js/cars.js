@@ -3,7 +3,7 @@ const SPECS = {
   wolf: { name: 'Falk Wolf GTI', L: 4.2, W: 1.8, H: 1.48, wb: 2.6, r: .33, top: 42, acc: 11, grip: 1, val: 6000, belt: .92, nose: [[2.08, .5], [2.02, .72], [1.75, .84], [1.05, .94]], tail: [[-1.7, .98], [-2.03, .92], [-2.08, .55]], gh: [[1.2, .9], [.42, 1.44], [-.5, 1.48], [-1.5, 1.4], [-1.95, .94]], pil: [-.35, -1.35], cols: [0xc1121f, 0xf4f4f0, 0x1d3557, 0x3a3f45, 0x6c9a8b] },
   bayro: { name: 'Bayro B5', L: 4.9, W: 1.88, H: 1.46, wb: 2.95, r: .35, top: 48, acc: 13, grip: 1.05, val: 14000, belt: .93, nose: [[2.43, .5], [2.4, .74], [2.1, .87], [1.2, .95]], tail: [[-1.7, 1.02], [-2.36, .99], [-2.43, .55]], gh: [[1.22, .93], [.4, 1.42], [-.4, 1.46], [-1.1, 1.38], [-1.95, 1]], pil: [-.3, -1.25], cols: [0x101418, 0x27466b, 0xb9c0c6, 0x5a1a22, 0xeeeeea] },
   zuffen: { name: 'Zuffen 9X', L: 4.5, W: 1.9, H: 1.29, wb: 2.45, r: .36, top: 57, acc: 18, grip: 1.25, val: 38000, belt: .84, nose: [[2.2, .42], [2.12, .66], [1.75, .83], [1, .84]], tail: [[-1.3, .95], [-2.05, .86], [-2.2, .52]], gh: [[1.02, .82], [.22, 1.25], [-.35, 1.29], [-1, 1.15], [-1.85, .86]], pil: [-.55], cols: [0xf6c500, 0xd8dcdf, 0x0a7a5a, 0xe4572e, 0x15181b], spoiler: 1 },
-  toro: { name: 'Toro Furia', L: 4.6, W: 2.02, H: 1.15, wb: 2.7, r: .37, top: 64, acc: 23, grip: 1.4, val: 85000, belt: .74, nose: [[2.28, .34], [2.2, .46], [1.6, .66], [.95, .76]], tail: [[-1.4, .9], [-2.15, .86], [-2.26, .5]], gh: [[1.12, .72], [.15, 1.12], [-.35, 1.15], [-.95, 1.04], [-1.9, .84]], pil: [-.6], cols: [0x8ac926, 0xff7b00, 0xe3170a, 0x5f0f9f, 0x00a6c7], spoiler: 2 },
+  toro: { name: 'Toro Furia', L: 4.6, W: 2.02, H: 1.15, wb: 2.7, r: .37, top: 64, acc: 23, grip: 1.4, val: 85000, belt: .74, nose: [[2.28, .34], [2.22, .56], [1.7, .7], [.95, .8]], tail: [[-1.4, .9], [-2.15, .86], [-2.26, .5]], gh: [[1.12, .72], [.15, 1.12], [-.35, 1.15], [-.95, 1.04], [-1.9, .84]], pil: [-.6], cols: [0x8ac926, 0xff7b00, 0xe3170a, 0x5f0f9f, 0x00a6c7], spoiler: 2 },
   kasten: { name: 'Stern Kasten G', L: 4.7, W: 1.95, H: 1.95, wb: 2.85, r: .42, top: 41, acc: 11, grip: .9, val: 26000, belt: 1.2, nose: [[2.3, .6], [2.28, 1.06], [2.1, 1.17], [1.15, 1.22]], tail: [[-2.1, 1.24], [-2.3, 1.2], [-2.32, .6]], gh: [[1.12, 1.18], [.8, 1.9], [0, 1.95], [-1.9, 1.93], [-2.24, 1.22]], pil: [-.2, -1.15], cols: [0x15181b, 0x5b6236, 0xe8e8e4, 0x6d7a86], heavy: 1.5 },
   pritsche: { name: 'Pritsche V8', L: 5.3, W: 1.98, H: 1.82, wb: 3.3, r: .42, top: 40, acc: 11, grip: .85, val: 11000, belt: 1.12, nose: [[2.6, .6], [2.57, .98], [2.35, 1.1], [1.5, 1.15]], tail: [[-2.45, 1.14], [-2.6, 1.12], [-2.62, .6]], gh: [[1.5, 1.12], [.82, 1.76], [.2, 1.82], [-.55, 1.79], [-.75, 1.14]], pil: [.12], cols: [0xa4161a, 0x33415c, 0xd9d9d4, 0x7f5539], bed: 1, heavy: 1.5 },
   bulli: { name: 'Falk Bulli', L: 4.95, W: 1.94, H: 2, wb: 3, r: .34, top: 36, acc: 8, grip: .8, val: 8000, belt: 1.12, nose: [[2.42, .55], [2.36, .85], [2.2, 1.02], [1.95, 1.1]], tail: [[-2.2, 1.15], [-2.42, 1.1], [-2.44, .55]], gh: [[2.05, 1.06], [1.3, 1.92], [.4, 2], [-1.95, 1.96], [-2.34, 1.12]], pil: [.7, -.85], cols: [0x2a9d8f, 0xe9c46a, 0xf1f1ec, 0x3d5a80, 0xbc6c25], heavy: 1.6 },
@@ -27,79 +27,126 @@ function crease(g, cos = .78) {
   }
   return g;
 }
-const shells = {};
+/* Karosserie als glatte Fläche: für jede Stelle entlang des Autos und jede Höhe gibt S() den Punkt auf dem Blech.
+   Die Normalen kommen direkt aus der Fläche, deshalb spiegelt der Lack ohne Knicke. Lampen, Grill und Fugen liegen als Aufkleber auf derselben Fläche. */
+const LOOK = {
+  wolf: { n: 2.7, cr: .085, hump: .02, lamp: [.5, .9, .062, .05], grill: [0, .47, .045, 0], low: [0, .72, .1, .3], tail: [.5, .93, .075, .05], tailY: .2, spokes: 5, red: 1 },
+  bayro: { n: 2.8, cr: .085, hump: .02, lamp: [.45, .9, .058, .045], kidney: 1, low: [0, .74, .09, .3], tail: [.42, .94, .06, .045], tailY: .15, spokes: 10, chrome: 1 },
+  zuffen: { n: 2.4, cr: .08, hump: .05, lamp: [.56, .88, .1, .1], oval: 1, low: [0, .78, .075, .26], tail: [0, .95, .028, .05], tailY: .13, spokes: 5, dark: 1 },
+  toro: { n: 2.9, cr: .05, hump: .05, lamp: [.5, .92, .02, .045], slash: 1, low: [.3, .86, .085, .3], tail: [.4, .94, .035, .05], tailY: .16, spokes: 5, dark: 1 },
+  kasten: { n: 5.5, cr: .05, hump: 0, round: [.72, .125], grill: [0, .5, .13, 1], low: [0, .8, .07, .42], tail: [.8, .94, .11, .11], tailY: .3, spokes: 6, clad: 1, dark: 1 },
+  pritsche: { n: 4.2, cr: .06, hump: .01, lamp: [.6, .92, .1, .1], grill: [0, .56, .13, 1], low: [0, .7, .07, .42], tail: [.8, .95, .15, .15], tailY: .3, spokes: 6, clad: 1, chrome: 1 },
+  bulli: { n: 3.3, cr: .08, hump: 0, round: [.7, .125], low: [0, .7, .06, .34], tail: [.83, .95, .15, .15], tailY: .3, spokes: 8, chrome: 1, roof: 0xf4f1e8 },
+};
+const shells = {}, DET = TOUCH ? .5 : .8, WSEG = TOUCH ? 18 : 30;   // Feinheit der Flächen: auf dem Handy sparsamer
 function shell(id) {
   if (shells[id]) return shells[id];
-  const s = SPECS[id], hl = s.L / 2, hw = s.W / 2, b = .13, yb = .24, R = s.r * 1.17, zw = s.wb / 2;
-  // Seitenprofil mit Radkästen
-  const sh = new T.Shape, a = Math.asin((yb - s.r) / R);
-  sh.moveTo(s.tail.at(-1)[0] + .06, yb);
-  for (const z of [-zw, zw]) { sh.lineTo(z - R * Math.cos(a), yb); sh.absarc(z, s.r, R, Math.PI - a, a, true); }
-  sh.lineTo(s.nose[0][0] - .08, yb); sh.lineTo(...s.nose[0]);
-  sh.splineThru(s.nose.slice(1).map(p => new T.Vector2(...p))); sh.lineTo(...s.tail[0]); sh.splineThru(s.tail.slice(1).map(p => new T.Vector2(...p))); sh.closePath();
-  const g = new T.ExtrudeGeometry(sh, { depth: s.W - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: .09, bevelOffset: -.09, bevelSegments: 3, curveSegments: 9 });
-  const side = (y, z) => (1 - .11 * Math.abs(z / hl) ** 4) * (1 - .07 * clamp((y - s.belt * .62) / (s.belt * .5), 0, 1.2) ** 2 - .05 * clamp((s.belt * .5 - y) / .4, 0, 1));
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i) - (s.W - 2 * b) / 2; p.setXYZ(i, -Z * side(Y, X), Y, X); }
-  const paint = new Batch; paint.geo(g, 0xffffff);
-  const body = p, zEnd = (y, f) => { let m = 0; for (let i = 0; i < body.count; i++) if (Math.abs(body.getY(i) - y) < .13) m = f > 0 ? Math.max(m, body.getZ(i)) : Math.min(m, body.getZ(i)); return m; };
-  // Kabine
-  const glass = new Batch, G = s.gh, K = 34, zf = G[0][0], zr = G[4][0], raw = z => { for (let i = 0; i < 4; i++) if (z <= G[i][0] && z >= G[i + 1][0]) return lerp(G[i][1], G[i + 1][1], (G[i][0] - z) / (G[i][0] - G[i + 1][0])); return z > zf ? G[0][1] : G[4][1]; };
-  const top = z => (raw(z - .1) + raw(z - .05) + raw(z) + raw(z + .05) + raw(z + .1)) / 5, base = z => lerp(G[0][1], G[4][1], (zf - z) / (zf - zr)) - .05;
-  const wide = (y, z) => hw * side(s.belt, z) * lerp(.965, .76, clamp((y - s.belt) / (s.H - s.belt), 0, 1));
+  const s = SPECS[id], Q = LOOK[s.police || s.taxi ? (id === 'sek' ? 'kasten' : 'bayro') : id], hl = s.L / 2, hw = s.W / 2, yb = .2, R = s.r * 1.15, zw = s.wb / 2, zc = zw + R + .035, HP = Math.PI / 2, dk = 0x121417, chrome = 0xc9d0d5, sm = t => t * t * (3 - 2 * t), ramp = (v, a, b) => sm(clamp((v - a) / (b - a), 0, 1));
+  const DP = [[hl, s.nose[1][1]], ...s.nose.slice(1).map((p, i) => i ? p : [p[0] - .02, p[1] + .005]), ...s.tail.slice(0, -1), [-hl, s.tail.at(-2)[1] - .02]];
+  const deckRaw = z => { for (let i = 1; i < DP.length; i++) if (z >= DP[i][0]) return lerp(DP[i][1], DP[i - 1][1], clamp((z - DP[i][0]) / (DP[i - 1][0] - DP[i][0] || 1), 0, 1)); return DP.at(-1)[1]; };
+  const deck = z => { let m = 0; for (let i = -3; i <= 3; i++) m += deckRaw(clamp(z + i * .06, -hl, hl)); return m / 7; };
+  const arch = z => Math.max(...[zw, -zw].map(q => Math.exp(-(((z - q) / (R * .95)) ** 4))));
+  const sh = z => { const b = deck(z) - Q.cr + Q.hump * arch(z); return b + Math.max(0, s.r + R + .06 - b) * Math.max(...[zw, -zw].map(q => 1 - ramp(Math.abs(z - q), R * .35, R * 1.75))); };          // Oberkante der Seitenwand
+  const end = (y, f) => { const P = f > 0 ? s.nose : [...s.tail].reverse(), a = Math.abs(P[0][0]), b = Math.abs(P[1][0]), t = (y - P[0][1]) / (P[1][1] - P[0][1]); return (t < 0 ? a - .07 * clamp((P[0][1] - y) / (P[0][1] - yb), 0, 1) ** 2 : lerp(a, b, sm(clamp(t, 0, 1.15) / 1.15) * 1.1)) - .012; };
+  const mid = sh(0), yc = mid * .8, W = (y, z) => { let k = 1 - .05 * Math.abs(z / hl) ** 2.6; k *= 1 - .075 * clamp((y - mid * .58) / (mid * .5), 0, 1.3) ** 2 - .055 * clamp((mid * .5 - y) / (mid * .5 - yb), 0, 1) ** 2; const between = 1 - ramp(Math.abs(z), zw - R * .9, zw - R * .2);
+    let f = 0; for (const q of [zw, -zw]) f += .024 * Math.exp(-(((Math.hypot(z - q, y - s.r) - R) / .12) ** 2)); return hw * k - .028 + f - between * .011 * Math.exp(-(((y - yc + .13) / .075) ** 2)) + .005 * ramp(y, yc - .05, yc + .01); };
+  // t: 2 = Mitte vorne, 1 bis -1 = Seite, -2 = Mitte hinten
+  const at = t => { const f = t < 0 ? -1 : 1, a = Math.abs(t); if (a <= 1) return { z: t * zc, f, C: 1, S: 0 }; const p = Math.min(a - 1, 1) * HP; return { f, C: Math.max(0, Math.cos(p)) ** (2 / Q.n), S: Math.sin(p) ** (2 / Q.n), z: f * (zc + (end(.5, f) - zc) * Math.sin(p) ** (2 / Q.n)) }; };
+  const S = (t, y) => { const o = at(t), z = o.S ? o.f * (zc + (end(y, o.f) - zc) * o.S) : o.z; return [W(y, z) * o.C, y, z]; };
+  const E = 2 / 3, Ld = (t, q) => { const o = at(t), h = sh(o.z), p = S(t, h), k = Math.min(1, p[0] / (hw * .8)) ** .7, c = Math.max(0, Math.cos(q * HP)) ** E, v = Math.sin(q * HP) ** E; return [p[0] * c, h + Q.cr * k * v + (deck(o.z) - Q.cr - h) * sm(q) * k, p[2]]; };
+  const cross = (a, b) => { const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...n); return l > 1e-12 ? n.map(v => v / l) : null; }, sub = (a, b) => a.map((v, i) => v - b[i]);
+  const nS = (t, y) => { const a = clamp(t, -1.985, 1.985), n = cross(sub(S(a + .004, y), S(a - .004, y)), sub(S(a, y + .004), S(a, y - .004))) || [0, 0, Math.sign(t)]; const o = at(t), out = n[0] * o.C + n[2] * o.f * o.S; return out < 0 ? n.map(v => -v) : n; };
+  const nL = (t, q) => { const a = clamp(t, -1.97, 1.97), b = clamp(q, .04, .97), n = cross(sub(Ld(a + .004, b), Ld(a - .004, b)), sub(Ld(a, b + .02), Ld(a, b - .02))) || [0, 1, 0]; const m = n[1] < 0 ? n.map(v => -v) : n; if (q > .97) { m[0] = 0; const l = Math.hypot(...m) || 1; return m.map(v => v / l); } return m; };
+  // Gitter mit eigenen Normalen, auf beiden Seiten gespiegelt; off hebt es vom Blech ab
+  const grid = (bt, P, N, us, vs, col, off = 0) => { const V = us.map(u => vs.map(v => { const [a, b] = [].concat(u), y = typeof v === 'function' ? v(a, b) : v, n = N(a, y), p = P(a, y); return [p.map((c, i) => c + n[i] * off), n]; })), k = Batch.col(col);
+    for (const d of [1, -1]) for (let i = 0; i + 1 < V.length; i++) for (let j = 0; j + 1 < vs.length; j++) { let q = [V[i][j], V[i][j + 1], V[i + 1][j + 1], V[i][j], V[i + 1][j + 1], V[i + 1][j]]; const A = q[0][0], m = cross(sub(q[1][0], A), sub(q[2][0], A)) || cross(sub(q[4][0], A), sub(q[5][0], A)); if (!m) continue; const g = q[0][1]; if ((m[0] * g[0] + m[1] * g[1] + m[2] * g[2] < 0) !== (d < 0)) q = q.reverse(); for (const [p, n] of q) { bt.p.push(p[0] * d, p[1], p[2]); bt.n.push(n[0] * d, n[1], n[2]); bt.u.push(0, 0); bt.c.push(k.r, k.g, k.b); } } };
+  const seq = (a, b, n) => (n = n > 12 ? Math.round(n * DET) : n, Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n)));
+  const body = new Batch, det = new Batch, head = new Batch, tail = new Batch, glass = new Batch, paint = new Batch;
+  // Stationen: Bug, Radlauf vorne, Tür, Radlauf hinten, Heck; [t, Unterkante]
+  const st = seq(2, 1, 14).map(t => [t, yb]); for (const q of [zw, -zw]) { st.push([(q + R) / zc, yb], [(q + R) / zc, s.r]); for (let i = 1, n = TOUCH ? 11 : 16; i < n; i++) { const a = i / n * Math.PI; st.push([(q + R * Math.cos(a)) / zc, s.r + R * Math.sin(a)]); } st.push([(q - R) / zc, s.r], [(q - R) / zc, yb]); if (q > 0) for (const z of seq(zw - R, -zw + R, 9).slice(1, -1)) st.push([z / zc, yb]); } st.push(...seq(-1, -2, 14).map(t => [t, yb]));
+  grid(body, S, nS, st, seq(0, 1, 15).map(v => (t, b) => lerp(b, sh(at(t).z), v)), 0xffffff);
+  const lid = [...seq(2, 1, 14), ...seq(1, -1, 30).slice(1, -1), ...seq(-1, -2, 14)]; grid(body, Ld, nL, lid, seq(0, 1, 9), 0xffffff);
+  // Aufkleber auf Bug und Heck: x von der Mitte (0) bis zur Ecke (1), Höhe je nach x
+  const tOf = (x, f) => f * (1 + Math.acos(clamp(x, 0, 1) ** (Q.n / 2)) / HP), sticker = (bt, f, x0, x1, lo, hi, col, off, n = 14, m = TOUCH ? 1 : 2) => grid(bt, S, nS, seq(0, 1, n).map(q => [x1 === 1 ? lerp(tOf(x0, f), tOf(x1, f), q) : tOf(lerp(x0, x1, q), f), q]), seq(0, 1, m).map(v => (t, q) => lerp(lo(q), hi(q), v)), col, off);
+  const oval = (bt, f, x, y, rx, ry, col, off) => sticker(bt, f, x - rx, x + rx, q => y - ry * Math.sqrt(Math.max(0, 1 - (2 * q - 1) ** 2)), q => y + ry * Math.sqrt(Math.max(0, 1 - (2 * q - 1) ** 2)), col, off, 24, 2);
+  const pill = (h, e = .12) => q => h * Math.min(1, Math.sqrt(Math.min(q, 1 - q) / e + .02)), noseTop = sh(end(.5, 1) - .02), yl = noseTop - (Q.round ? .2 : Q.oval ? .1 : .105 - (Q.slash ? .03 : 0));
+  // Scheinwerfer: dunkles Gehäuse, Linsen, Tagfahrlicht
+  if (Q.lamp) {
+    const [x0, x1, h0, h1] = Q.lamp, c = q => yl + (Q.oval ? 0 : .035 * q), H = q => lerp(h0, h1, q) * (Q.oval ? Math.sqrt(Math.max(0, 1 - (2 * q - 1) ** 2)) : Math.min(1, Math.sqrt(Math.min(q, 1 - q) / .1 + .02)));
+    sticker(det, 1, x0, x1, q => c(q) - H(q) - .008, q => c(q) + H(q) + .008, 0x050607, .003, 20); sticker(det, 1, x0 + .008, x1 - .008, q => c(q) - H(q), q => c(q) + H(q), 0x2b3238, .006, 20);
+    if (Q.slash) { sticker(head, 1, x0 + .02, x1 - .03, q => c(q) + .006, q => c(q) + .018, 0xffffff, .012); sticker(head, 1, x1 - .15, x1 - .04, q => c(q) - .03 + q * .03, q => c(q) - .016 + q * .03, 0xffffff, .012); }
+    else { const w = x1 - x0; for (const u of Q.oval ? [.5] : [.3, .66]) { const X = x0 + w * u, r = Math.min(h0, h1) * (Q.oval ? .62 : .72); oval(det, 1, X, c(u), r / hw * 1.25, r * 1.12, 0xaeb8bf, .010); oval(head, 1, X, c(u), r / hw, r * .85, 0xffffff, .016); }
+      if (!Q.oval) sticker(head, 1, x0 + .03, x1 - .035, q => c(q) - H(q) * .92, q => c(q) - H(q) * .92 + .012, 0xffffff, .013); }
+  } else { const [x, r] = Q.round; oval(det, 1, x, yl, r / hw * 1.32, r * 1.25, Q.chrome ? chrome : dk, .012); oval(det, 1, x, yl, r / hw * 1.08, r * 1.02, 0x3a4248, .02); oval(head, 1, x, yl, r / hw * .8, r * .76, 0xffffff, .028); sticker(det, 1, x + .02, x + .15, () => yl - r * 1.75, () => yl - r * 1.5, 0xf08a1d, .012, 5, 1); }
+  // Kühlergrill
+  if (Q.grill) { const [x0, x1, h, bars] = Q.grill, y = yl + (Q.round ? -.01 : .0); if (bars) sticker(det, 1, x0, x1 + .02, () => y - h - .02, () => y + h + .02, Q.chrome ? chrome : 0x2c3135, .006); sticker(det, 1, x0, x1, () => y - h, () => y + h, dk, .012); for (let i = 0; i < (bars ? 5 : 3); i++) { const b = y - h + (i + .7) * 2 * h / (bars ? 5.4 : 3.4); sticker(det, 1, x0, x1 - .01, () => b, () => b + (bars ? .016 : .006), bars && Q.chrome ? chrome : 0x4a5157, .02, 8, 1); }
+    if (Q.red) sticker(det, 1, x0, x1 + .02, () => y - h - .014, () => y - h - .003, 0xd01822, .016, 8, 1); oval(det, 1, 0, y, .001 + .055 / hw, .052, chrome, .026); oval(det, 1, 0, y, .04 / hw, .037, dk, .03); }
+  if (Q.kidney) { const y = yl - .025; for (const [a, h, c, o] of [[0, .105, chrome, .012], [.018, .088, dk, .02]]) sticker(det, 1, .025 + a, .335 - a, q => y - pill(h, .16)(q), q => y + pill(h, .16)(q), c, o, 16); for (let i = 0; i < 6; i++) { const x = .07 + i * .042; sticker(det, 1, x, x + .012, () => y - .08, () => y + .08, 0x6d767d, .027, 1, 2); } }
+  if (id === 'bulli') { oval(det, 1, 0, yl + .02, .17 / hw, .165, chrome, .014); oval(det, 1, 0, yl + .02, .145 / hw, .14, dk, .02); oval(det, 1, 0, yl + .02, .05 / hw, .048, chrome, .026); }
+  // Schürze mit Lufteinlass, Heckleuchten, Diffusor
+  { const [x0, x1, h, y] = Q.low, H = pill(h, .1); sticker(det, 1, x0, x1, q => y - (x0 ? H(q) : h * Math.min(1, Math.sqrt((1 - q) / .1 + .02))), q => y + (x0 ? H(q) : h * Math.min(1, Math.sqrt((1 - q) / .1 + .02))), dk, .013, 24, 4); for (let i = 0; i < 3; i++) sticker(det, 1, x0 + .02, x1 - .05, () => y - h * .5 + i * h * .5, () => y - h * .5 + i * h * .5 + .007, 0x3b4248, .02, 8, 1); }
+  for (const f of [1, -1]) sticker(det, f, 0, 1, () => yb + .003, () => yb + (f > 0 ? .055 : .16), dk, .012, 26, 2);
+  const ty = sh(-end(.5, -1) + .02) - Q.tailY + .04;
+  { const [x0, x1, h0, h1] = Q.tail, H = q => lerp(h0, h1, q) * Math.min(1, Math.sqrt(Math.min(x0 ? q : 1, 1 - q) / .07 + .03)); sticker(det, -1, x0, x1, q => ty - H(q) - .008, q => ty + H(q) + .008, 0x0a0506, .003, 20); sticker(det, -1, x0, x1 - .005, q => ty - H(q), q => ty + H(q), 0x5a0a10, .007, 20);
+    if (h0 > .09) { sticker(tail, -1, x0 + .012, x1 - .015, () => ty + .02, () => ty + h0 * .85, 0xffffff, .012); sticker(det, -1, x0 + .012, x1 - .015, () => ty - h0 * .45, () => ty - .0, 0xf08a1d, .012, 6, 1); sticker(det, -1, x0 + .012, x1 - .015, () => ty - h0 * .88, () => ty - h0 * .5, 0xe8ebec, .012, 6, 1); }
+    else { sticker(tail, -1, x0 + (x0 ? .015 : 0), x1 - .02, q => ty + H(q) * .25, q => ty + H(q) * .8, 0xffffff, .012, 20); if (x0) sticker(tail, -1, x0 + .02, x1 - .03, q => ty - H(q) * .75, q => ty - H(q) * .4, 0xffffff, .012, 20); } }
+  // Kennzeichen, Auspuff
+  for (const f of [1, -1]) { const y = f > 0 ? Math.min(Q.low[3] + .01, yl - .2 + (id === 'toro' ? .06 : 0)) : Math.max(.42, ty - .24), w = .26 / hw; sticker(det, f, 0, w + .012, () => y - .068, () => y + .068, dk, .022, 4, 1); sticker(det, f, 0, w, () => y - .055, () => y + .055, 0xf1f1ec, .028, 4, 1); for (let i = 0; i < 3; i++) sticker(det, f, .035 + i * w * .28, .035 + i * w * .28 + .03, () => y - .03, () => y + .03, 0x1b1d1f, .032, 1, 1); const e = nS(f * 1.98, y); det.box(-f * .235, y - .055, S(f * 1.9, y)[2] + f * .03, .045, .11, .008, 0x0a4da3); }
+  for (const d of [-1, 1]) for (const x of s.val > 30000 ? [.42, .55] : [.52]) { const z = -end(.3, -1) + .045, e = new T.CylinderGeometry(.045, .045, .16, 16, 1, true); e.rotateX(HP); det.geo(e, 0xa7afb5, d * x, .285, z); const i = new T.CylinderGeometry(.038, .038, .1, 16); i.rotateX(HP); det.geo(i, 0x050505, d * x, .285, z + .022); }
+  // Fugen: Türen, Haube, Kofferraum; Griffe
+  const line = (z, y0, y1) => grid(det, S, nS, [(z - .006) / zc, (z + .006) / zc], seq(y0, y1, 9), 0x08090a, .0025), low = id === 'zuffen' || id === 'toro', bot = z => { let b = yb; for (const q of [zw, -zw]) if (Math.abs(z - q) < R + .03) b = Math.max(b, s.r + Math.sqrt(Math.max(0, (R + .03) ** 2 - (z - q) ** 2))); return b; };
+  const seams = [zw - R - .1, s.pil[0], ...(s.pil.length > 1 ? [-zw + R * .55] : s.bed ? [] : [])]; if (s.pil.length < 2 && !s.bed) seams[1] = s.pil[0] - .12;
+  for (const z of seams) line(z, bot(z) + .07, sh(z)); grid(det, S, nS, seq(seams[0], Math.max(seams.at(-1), -zw + R + .02), 10).map(z => z / zc), [yb + .066, yb + .074], 0x08090a, .0025);
+  for (const z of seams.slice(1)) { const p = S((z + .17) / zc, sh(z + .17) - .1); for (const d of [-1, 1]) { const e = new T.SphereGeometry(1, 12, 8); e.scale(.022, .016, .1); (Q.chrome ? det : paint).geo(e, Q.chrome ? chrome : 0xffffff, d * (p[0] + .006), p[1], p[2]); } }
+  const G = s.gh, zf = G[0][0], zr = G[4][0], hz = seq(Math.min(zf + .12, zc), end(.5, 1) - .06, 12).map(z => { let a = 0, b = 2; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; at(m).z < z ? a = m : b = m; } return a; }); grid(det, Ld, nL, hz.slice(0, -2), [.485, .5], 0x08090a, .0025); if (id === 'toro' || id === 'pritsche') grid(det, Ld, nL, hz.slice(2, 6), [.6, .72], dk, .004);
+  sticker(det, -1, .0, .74, () => ty - .115, () => ty - .108, 0x08090a, .003, 14, 1);
+  // Radhäuser, Schweller, Radlaufleisten
+  for (const q of [zw, -zw]) { const k = [], X = 1; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI, b = (i + 1) / 14 * Math.PI, p = c => [q + R * Math.cos(c), s.r + R * Math.sin(c)]; const [z0, y0] = p(a), [z1, y1] = p(b); for (const d of [-1, 1]) { const o0 = d * (S(clamp(z0 / zc, -1, 1), y0)[0] - .004), o1 = d * (S(clamp(z1 / zc, -1, 1), y1)[0] - .004), n = d * (hw - .42); det.quad([o0, y0, z0], [n, y0, z0], [n, y1, z1], [o1, y1, z1], 0x08090a); det.quad([o1, y1, z1], [n, y1, z1], [n, y0, z0], [o0, y0, z0], 0x08090a); } }
+    if (Q.clad) for (const r2 of [0]) grid(det, (a, r) => S((q + r * Math.cos(a)) / zc, s.r + r * Math.sin(a)), (a, r) => nS((q + r * Math.cos(a)) / zc, s.r + r * Math.sin(a)), seq(0, Math.PI, 20), [R - .002, R + .055], 0x1b1e21, .014); }
+  grid(det, S, nS, seq(zw - R, -zw + R, 8).map(z => z / zc), [yb, yb + .06], dk, .012);
+  det.box(0, .2, 0, (hw - .4) * 2, Math.min(mid * .62, s.nose[1][1] - .3), s.L - .7, 0x08090a, { bottom: true }); det.box(0, .2, 0, s.W - .3, .05, (zw - R) * 2, 0x08090a, { bottom: true });
+  // Kabine: Scheiben in der Breite gewölbt, Säulen zwischen den Fenstern schwarz
+  const cab = new Batch, roof = Q.roof, K = TOUCH ? 24 : 36, raw = z => { for (let i = 0; i < 4; i++) if (z <= G[i][0] && z >= G[i + 1][0]) return lerp(G[i][1], G[i + 1][1], (G[i][0] - z) / (G[i][0] - G[i + 1][0])); return z > zf ? G[0][1] : G[4][1]; };
+  const top = z => (raw(z - .16) + raw(z - .08) * 2 + raw(z) * 2 + raw(z + .08) * 2 + raw(z + .16)) / 8, base = z => Math.min(sh(clamp(z, -hl, hl)), top(z)) - .03, wide = (y, z) => W(mid, z) * lerp(.955, .75, clamp((y - mid) / (s.H - mid), 0, 1) ** 1.15), zm0 = (zf + zr) / 2, bow = (x, y, z) => { const w = wide(y, z), k = clamp((z - zm0) / ((zf - zr) / 2), -1, 1); return [x, y, z + (s.bed && k < 0 ? .03 : s.H > 1.7 && k < 0 ? .07 : .17) * k ** 3 * (1 - Math.min(1, Math.abs(x) / w) ** 2)]; };
   for (let k = 0; k < K; k++) {
-    const z0 = lerp(zf, zr, k / K), z1 = lerp(zf, zr, (k + 1) / K), t0 = top(z0), t1 = top(z1), zm = (z0 + z1) / 2, steep = Math.abs(t0 - t1) / (z0 - z1) > .3, w0 = wide(t0, z0), w1 = wide(t1, z1);
-    const cr = (x, w) => .035 * (1 - (x / w) ** 2);                          // leicht gewölbt
-    for (let c = 0; c < 8; c++) {
-      const u = [-1, -.91, -.6, -.3, 0, .3, .6, .91, 1], x0 = u[c], x1 = u[c + 1], ed = c === 0 || c === 7;
-      (steep && !ed ? glass : paint).quad([x0 * w0, t0 + cr(x0, 1), z0], [x1 * w0, t0 + cr(x1, 1), z0], [x1 * w1, t1 + cr(x1, 1), z1], [x0 * w1, t1 + cr(x0, 1), z1], 0xffffff);
-    }
-    const pil = s.pil.some(q => Math.abs(zm - q) < .075) || (s.bed && k > K - 4);
+    const z0 = lerp(zf, zr, k / K), z1 = lerp(zf, zr, (k + 1) / K), t0 = top(z0), t1 = top(z1), zm = (z0 + z1) / 2, steep = Math.abs(t0 - t1) / (z0 - z1) > (s.H > 1.7 ? .8 : .27), w0 = wide(t0, z0), w1 = wide(t1, z1), cr = x => .045 * (1 - x * x), u = [-1, -.97, -.9, -.6, -.3, 0, .3, .6, .9, .97, 1], v = (x, w, t, z) => bow(x * w, t + cr(x) - (Math.abs(x) === 1 ? .012 : 0), z);
+    for (let c = 0; c < 10; c++) { const ed = c < 2 || c > 7, gl = steep && !ed; (gl ? glass : cab).quad(v(u[c], w0, t0, z0), v(u[c + 1], w0, t0, z0), v(u[c + 1], w1, t1, z1), v(u[c], w1, t1, z1), 0xffffff); }
+    const pil = s.pil.some(q => Math.abs(zm - q) <= (zf - zr) / K * .55), end = s.bed && k > K - 4;
     for (const d of [1, -1]) {
-      const f0 = Math.max(base(z0), t0 - .075), f1 = Math.max(base(z1), t1 - .075), pt = (y, z) => [d * wide(y, z), y, z];
-      const q = (bt, a0, a1, b0, b1) => d > 0 ? bt.quad(pt(a0, z0), pt(a1, z1), pt(b1, z1), pt(b0, z0), 0xffffff) : bt.quad(pt(a1, z1), pt(a0, z0), pt(b0, z0), pt(b1, z1), 0xffffff);
-      q(pil ? paint : glass, base(z0), base(z1), f0, f1); q(paint, f0, f1, t0, t1);
+      const F = .06, f0 = Math.max(base(z0), t0 - F), f1 = Math.max(base(z1), t1 - F), pt = (y, z, o = 0) => [d * (wide(y, z) + o), y, z], q = (bt, a0, a1, b0, b1, c = 0xffffff, o = 0) => d > 0 ? bt.quad(pt(a0, z0, o), pt(a1, z1, o), pt(b1, z1, o), pt(b0, z0, o), c) : bt.quad(pt(a1, z1, o), pt(a0, z0, o), pt(b0, z0, o), pt(b1, z1, o), c);
+      if (end) q(cab, base(z0), base(z1), f0, f1); else { q(glass, base(z0), base(z1), f0, f1); if (pil) q(det, base(z0), base(z1), f0, f1, 0x0b0d0f, .004); }
+      q(cab, f0, f1, t0 - .012, t1 - .012); q(det, Math.max(base(z0), f0 - .014), Math.max(base(z1), f1 - .014), f0, f1, Q.chrome ? chrome : 0x0b0d0f, .003);
+      const y0 = sh(z0) + Q.cr * .42, y1 = sh(z1) + Q.cr * .42; if (t0 > y0 + .09 && t1 > y1 + .09) q(det, y0, y1, y0 + .028, y1 + .028, Q.chrome ? chrome : 0x0b0d0f, .007);
     }
   }
-  // Anbauteile
-  const det = new Batch, head = new Batch, tail = new Batch, dk = 0x15181b, low = id === 'zuffen' || id === 'toro', yl = s.nose[1][1] - (low ? .02 : .07), nz = zEnd(yl, 1), tz = zEnd(s.belt - .16, -1);
-  det.box(0, .22, 0, s.W - .62, s.belt * .55, s.L - .5, dk, { bottom: true });
-  for (const d of [-1, 1]) {
-    const hx = d * (hw * .87 - .27);
-    if (id === 'kasten' || id === 'bulli') { const c = new T.CylinderGeometry(.14, .14, .16, 18); c.rotateX(Math.PI / 2); head.geo(c, 0xffffff, hx, yl, nz - .02); const e = new T.CylinderGeometry(.18, .18, .12, 18); e.rotateX(Math.PI / 2); det.geo(e, 0xb8bec3, hx, yl, nz - .03); }
-    else { const eye = (b, w, h, z, c) => { const e = new T.SphereGeometry(1, 20, 12); e.scale(w, h, .2); e.rotateY(d * .3); e.rotateZ(d * .04); b.geo(e, c, hx, yl, z); }; eye(det, .27, low ? .058 : .083, nz - .12, dk); eye(head, .255, low ? .047 : .07, nz - .112, 0xffffff); for (const q of [-.09, .08]) { const e = new T.SphereGeometry(low ? .036 : .05, 14, 10); det.geo(e, 0x9aa7b0, hx + q, yl, nz + (low ? .062 : .05) - (d * q > 0 ? .03 : 0)); } }
-    const lamp = (b, w, h, z, c) => { const e = new T.SphereGeometry(1, 18, 10); e.scale(w, h, .17); e.rotateY(-d * .3); b.geo(e, c, d * (hw * .87 - .22), s.belt - .18, z); }; lamp(det, .28, .105, tz + .12, dk); lamp(tail, .245, .07, tz + .1, 0xffffff);
-    det.box(d * .5, .24, zEnd(.4, -1) + .05, .16, .09, .14, 0x9aa1a6);                                    // Auspuff
-    const mz = G[0][0] - .32, mx = hw * side(s.belt, mz); paint.box(d * (mx + .09), s.belt + .04, mz, .2, .14, .13, 0xffffff, { bottom: true });
-    const X = (y, z) => hw * side(y, z);
-    for (const z of [mz - .05, ...s.pil, ...(s.pil.length > 1 ? [] : [s.pil[0] - .25])].slice(0, 3)) for (let y = .34; y < s.belt - .06; y += .08) det.box(d * (X(y + .04, z) - .004), y, z, .02, .082, .014, 0x202327);  // Türfugen
-    for (const z of s.pil) det.box(d * (X(s.belt - .16, z + .17)), s.belt - .18, z + .17, .035, .03, .17, 0xb8bec3);  // Türgriffe
-    det.box(d * (hw - .08), .2, 0, .1, .1, s.wb - s.r * 2.6, dk);                                         // Schweller
-  }
-  if (id !== 'bulli') det.box(0, yl - .13, zEnd(yl - .08, 1) - .09, low ? .5 : hw * .85, low ? .06 : .2, .2, dk); else { const e = new T.TorusGeometry(.16, .02, 6, 22); det.geo(e, 0xd8dde0, 0, yl + .02, nz + .02); }
-  if (id === 'bayro') for (const d of [-1, 1]) { det.box(d * .17, yl - .15, zEnd(yl - .08, 1) - .07, .28, .24, .2, 0xb8bec3); det.box(d * .17, yl - .13, zEnd(yl - .08, 1) - .06, .24, .2, .2, dk); }
-  det.box(0, .27, zEnd(.36, 1) - .09, hw * 1.35, .13, .2, dk);
-  for (const f of [1, -1]) { const y = f > 0 ? .41 : s.belt - .4, z = zEnd(y + .05, f); det.box(0, y, z - f * .08, .52, .115, .22, 0xf6f6f2); det.box(f * .235, y, z - f * .078, .05, .115, .222, 0x0a4da3); }
-  if (s.spoiler) { const y = s.belt + (s.spoiler > 1 ? .42 : .2), z = -hl + .28; paint.box(0, y, z, s.W * .84, .05, .34, 0xffffff, { bottom: true }); for (const d of [-1, 1]) det.box(d * .5, s.belt - .02, z, .06, y - s.belt + .03, .16, dk); }
-  if (s.bed) det.flat(0, -1.65, 1.5, 1.6, s.belt + .035, 0x24272a);
-  if (s.taxi) { det.box(0, s.H + .02, .1, .62, .2, .2, 0xf6c500); }
+  const cabG = crease(cab.build(), .7); paint.geo(body.build(), 0xffffff); (roof ? det : paint).geo(cabG, roof || 0xffffff);
+  // Spiegel
+  for (const d of [-1, 1]) { const z = zf - .36, x = W(mid, z), y = mid + (s.H > 1.6 ? .17 : .12), e = new T.SphereGeometry(1, TOUCH ? 12 : 18, TOUCH ? 8 : 12), pp = e.attributes.position; for (let i = 0; i < pp.count; i++) if (pp.getZ(i) < -.25) pp.setZ(i, -.25); e.computeVertexNormals(); e.scale(.115, .078, .1); paint.geo(e, 0xffffff, d * (x + .11), y, z); det.box(d * (x + .11), y - .052, z - .03, .175, .104, .006, 0x8fa3ae); det.box(d * (x + .01), y - .075, z, .12, .035, .06, dk, { bottom: true }); }
+  if (s.spoiler) { const y = mid + (s.spoiler > 1 ? .37 : .23), z = -hl + .3; for (const [w, h] of [[s.W * .84, .035]]) { const e = new T.CylinderGeometry(.17, .17, w, 20); e.rotateZ(HP); e.scale(1, .13, 1); e.rotateX(-.09); paint.geo(e, 0xffffff, 0, y, z); } for (const d of [-1, 1]) { det.box(d * .52, mid - .02, z, .035, y - mid + .02, .16, dk); det.box(d * s.W * .42, y - .07, z, .025, .13, .36, dk, { bottom: true }); } }
+  if (id === 'wolf') { const e = new T.CylinderGeometry(.13, .13, hw * 1.32, 16); e.rotateZ(HP); e.scale(1, .16, 1); paint.geo(e, 0xffffff, 0, top(G[3][0]) + .035, G[3][0] - .02); }
+  if (s.bed) { det.flat(0, -1.68, 1.46, 1.62, deck(-1.7) + .012, 0x191c1f); for (let i = 0; i < 9; i++) det.box(-.64 + i * .16, deck(-1.7) + .012, -1.68, .05, .012, 1.6, 0x2c3135); for (const d of [-1, 1]) { const e = new T.CylinderGeometry(.028, .028, 1.5, 10); e.rotateX(HP); det.geo(e, chrome, d * .78, deck(-1.7) + .1, -1.66); } }
+  if (Q.clad && id !== 'pritsche') for (const d of [-1, 1]) { const e = new T.CylinderGeometry(.022, .022, 1.7, 10); e.rotateX(HP); det.geo(e, dk, d * hw * .66, s.H + .035, -.95); for (const z of [-.2, -1.7]) det.box(d * hw * .66, s.H - .06, z, .04, .1, .08, dk); }
+  if (id === 'kasten') { const e = new T.CylinderGeometry(.34, .34, .17, 26); e.rotateX(HP); det.geo(e, dk, 0, .98, -hl - .08); const e2 = new T.CylinderGeometry(.24, .24, .02, 26); e2.rotateX(HP); det.geo(e2, chrome, 0, .98, -hl - .17); }
+  if (s.taxi) det.box(0, s.H + .02, .1, .62, .2, .2, 0xf6c500);
   let blue = null, blue2 = null;
-  if (s.police) { det.box(0, s.H + .02, .05, 1.25, .06, .32, dk); blue = new Batch; blue.box(.36, s.H + .07, .05, .5, .15, .28, 0xffffff); blue2 = new Batch; blue2.box(-.36, s.H + .07, .05, .5, .15, .28, 0xffffff); }
-  // Rad mit Fünfspeichenfelge (Achse = x)
-  for (const d of [-1, 1]) for (const z of [-zw, zw]) { const t = new T.TorusGeometry(R + .012, .022, 6, 26, Math.PI * 1.08); t.rotateZ(-.12); t.rotateY(Math.PI / 2); det.geo(t, dk, d * (hw * side(.55, z) - .035), s.r, z); }   // Radlaufkanten
-  if (low || id === 'polizei') tail.box(0, s.belt - .19, tz + .06, hw * 1.1, .03, .1, 0xffffff);
-  // Innenraum hinter den Scheiben
-  for (let k = 0; k < 10; k++) { const a0 = lerp(zf - .1, zr + .1, k / 10), a1 = lerp(zf - .1, zr + .1, (k + 1) / 10), w = hw * .84; det.quad([-w, base(a0) + .075, a0], [w, base(a0) + .075, a0], [w, base(a1) + .075, a1], [-w, base(a1) + .075, a1], 0x101214); }
-  const zs = lerp(zf, zr, .5), seat = z => { for (const d of [-1, 1]) { det.box(d * hw * .4, s.belt - .05, z, .42, (s.H - s.belt) * .5, .13, 0x3a2f28); det.box(d * hw * .4, s.belt + (s.H - s.belt) * .45, z, .24, .13, .1, 0x3a2f28); } }; seat(zs); if (s.L > 4.3 && !low && !s.bed) seat(zs - .85);
-  const sw = new T.TorusGeometry(.17, .02, 6, 18); sw.rotateX(-.4); det.geo(sw, 0x1c1e20, hw * .4, s.belt + .1, zs + .62);
-  const wh = new Batch, r = s.r, cy = (ra, w, c, x = 0, n = 22) => { const q = new T.CylinderGeometry(ra, ra, w, n); q.rotateZ(Math.PI / 2); wh.geo(q, c, x); };
-  const ti = new T.LatheGeometry([[r * .7, -.115], [r * .88, -.125], [r * .97, -.1], [r, -.06], [r, .06], [r * .97, .1], [r * .88, .125], [r * .7, .115]].map(p => new T.Vector2(...p)), 30); ti.rotateZ(Math.PI / 2); wh.geo(ti, 0x18191b); cy(r * .72, .245, 0x2a2d30); const rim = low ? 0x3a3e42 : 0xcfd4d8;
-  for (const d of [-1, 1]) { const to = new T.TorusGeometry(r * .69, .025, 6, 22); to.rotateY(Math.PI / 2); wh.geo(to, rim, d * .12); for (let i = 0; i < 5; i++) { const q = new T.BoxGeometry(.03, r * .68, .075); q.translate(d * .125, r * .34, 0); q.rotateX(i * Math.PI * .4); wh.geo(q, rim); } cy(.06, .02, rim, d * .13, 10); }
-  const out = b => b.build();
-  return shells[id] = { paint: crease(out(paint)), glass: crease(out(glass)), det: out(det), head: out(head), tail: out(tail), wheel: out(wh), blue: blue && out(blue), blue2: blue2 && out(blue2), side };
+  if (s.police) { det.box(0, s.H + .03, .05, 1.25, .05, .3, dk); blue = new Batch; blue2 = new Batch; for (const [b, d] of [[blue, 1], [blue2, -1]]) { const e = new T.CapsuleGeometry(.085, .36, 4, 12); e.rotateZ(HP); e.scale(1, .85, 1.5); b.geo(e, 0xffffff, d * .33, s.H + .12, .05); } }
+  // Innenraum
+  for (let k = 0; k < 12; k++) { const a0 = lerp(zf - .04, zr + .04, k / 12), a1 = lerp(zf - .04, zr + .04, (k + 1) / 12), y = z => Math.min(Math.max(deck(z), sh(z) + Q.cr) + .014, top(z) - .01), w = z => wide(y(z), z) - .015; det.quad([-w(a0), y(a0), a0], [w(a0), y(a0), a0], [w(a1), y(a1), a1], [-w(a1), y(a1), a1], 0x0b0c0e); }
+  const zs = lerp(zf, zr, .5), seat = z => { for (const d of [-1, 1]) { const h = (s.H - mid) * .46, e = new T.CapsuleGeometry(.1, h, 3, 10); e.scale(2, 1, .7); e.rotateX(-.14); det.geo(e, 0x26211e, d * hw * .4, mid + h * .42, z); const k = new T.SphereGeometry(.1, 12, 8); k.scale(1.2, .62, .55); det.geo(k, 0x26211e, d * hw * .4, mid + (s.H - mid) * .63, z - .05); } }; seat(zs); if (s.L > 4.1 && !low && !s.bed) seat(zs - .85);
+  const sw = new T.TorusGeometry(.17, .018, 6, 20); sw.rotateX(-.4); det.geo(sw, 0x1c1e20, hw * .4, mid + .13, zs + .6);
+  // Rad: Reifen, Felgenbett, Bremsscheibe mit Sattel, geschwungene Speichen
+  const wh = new Batch, r = s.r, cy = (ra, w, c, x = 0, n = WSEG - 4) => { const q = new T.CylinderGeometry(ra, ra, w, n); q.rotateZ(HP); wh.geo(q, c, x); }, rim = Q.dark ? 0x4b5258 : 0xb9c1c6;
+  const ti = new T.LatheGeometry([[r * .7, -.105], [r * .74, -.122], [r * .9, -.125], [r * .975, -.105], [r, -.07], [r, .07], [r * .975, .105], [r * .9, .125], [r * .74, .122], [r * .7, .105]].map(p => new T.Vector2(...p)), WSEG); ti.rotateZ(HP); wh.geo(ti, 0x0f1011); cy(r * .7, .13, 0x0c0d0e); cy(r * .46, .16, 0x4a5055); cy(r * .24, .19, 0x24282b);
+  for (const d of [-1, 1]) {
+    const to = new T.TorusGeometry(r * .705, .014, TOUCH ? 3 : 5, WSEG); to.rotateY(HP); wh.geo(to, rim, d * .12);
+    const n = Q.spokes, wide2 = n > 7 ? .5 : n > 5 ? .85 : 1; for (let i = 0; i < n; i++) for (const k of n < 6 ? [-1, 1] : [0]) { const a = i / n * Math.PI * 2, P = (ra, off, x) => { const c = a + k * .17 * (ra / r) + off / ra; return [d * x, Math.cos(c) * ra, Math.sin(c) * ra]; }, r0 = r * .13, r1 = r * .7, w0 = r * .1 * wide2, w1 = r * .078 * (n < 6 ? 1 : wide2 * 1.3), A = P(r0, -w0, .1), B = P(r0, w0, .1), C = P(r1, w1, .122), D = P(r1, -w1, .122), e = p => [p[0] - d * .035, p[1], p[2]], q = (...p) => wh.quad(...(d > 0 ? p : p.reverse()), rim); q(A, B, C, D); q(e(A), A, D, e(D)); q(B, e(B), e(C), C); }
+    cy(r * .17, .012, rim, d * .102, 18); cy(r * .09, .016, 0x15181b, d * .105, 14);
+  }
+  const out = b => b.build(), side = (y, z) => (W(y, z) + .004) / hw;
+  return shells[id] = { paint: out(paint), glass: crease(out(glass), .6), det: out(det), head: out(head), tail: out(tail), wheel: out(wh), blue: blue && out(blue), blue2: blue2 && out(blue2), side };
 }
 const paints = {}, CM = {
-  glass: new T.MeshStandardMaterial({ color: 0x0b1216, roughness: .04, metalness: .3, transparent: true, opacity: .66, envMapIntensity: 1.5 }), man: new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), det: new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .3 }),
+  glass: new T.MeshStandardMaterial({ color: 0x0b1216, roughness: .04, metalness: .3, transparent: true, opacity: .8, envMapIntensity: 1.6 }), man: new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), det: new T.MeshStandardMaterial({ vertexColors: true, roughness: .36, metalness: .35 }),
   head: new T.MeshStandardMaterial({ color: 0xf2f6ff, emissive: 0xfff2d6, emissiveIntensity: .4, roughness: .2 }), tail: new T.MeshStandardMaterial({ color: 0x9d0b10, emissive: 0xff1414, emissiveIntensity: .35, roughness: .3 }), brake: new T.MeshBasicMaterial({ color: 0xff3a30 }),
   blueA: new T.MeshBasicMaterial({ color: 0x1230aa }), blueB: new T.MeshBasicMaterial({ color: 0x1230aa }), off: new T.MeshStandardMaterial({ color: 0x2148c8, roughness: .2 }),
 };

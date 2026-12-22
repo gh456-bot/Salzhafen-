@@ -5,9 +5,11 @@ R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowM
 const cam = new T.PerspectiveCamera(62, 1, .3, 1600);
 const gfx = new Gfx(R, scene, cam), resize = () => gfx.apply(); addEventListener('resize', resize); resize();
 // Spiegelungen im Lack: der Himmel als Umgebung
-const pm = new T.PMREMGenerator(R), envS = new T.Scene; envS.add(new T.Mesh(sky.geometry, sky.material)); { const f = new T.Mesh(new T.CircleGeometry(800, 24), new T.MeshBasicMaterial({ color: 0x3b3a38 })); f.rotation.x = -Math.PI / 2; f.position.y = -6; envS.add(f); }
+const envCity = new T.MeshBasicMaterial({ vertexColors: true });
+const pm = new T.PMREMGenerator(R), envS = new T.Scene; envS.add(new T.Mesh(sky.geometry, sky.material)); { const f = new T.Mesh(new T.CircleGeometry(800, 24), new T.MeshBasicMaterial({ color: 0x3b3a38 })); f.rotation.x = -Math.PI / 2; f.position.y = -6; envS.add(f);
+  const b = new Batch; for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, h = 60 + (i * 37 % 11) * 14, r = 640; b.box(Math.cos(a) * r, -6, Math.sin(a) * r, 74, h, 74, [0x4c4843, 0x6b5f54, 0x3c4348, 0x7a6a58][i % 4]); } envS.add(new T.Mesh(b.build(), envCity)); }   // Häuserzeile, damit sich im Lack etwas spiegelt
 let envT = null, envH = -9;
-function env(h) { if (Math.abs(h - envH) < .4) return; envH = h; const n = pm.fromScene(envS, 0, .1, 1500); scene.environment = n.texture; envT?.dispose(); envT = n; }
+function env(h) { if (Math.abs(h - envH) < .4) return; envH = h; envCity.color.setScalar(lerp(1, .12, night)); const n = pm.fromScene(envS, 0, .1, 1500); scene.environment = n.texture; envT?.dispose(); envT = n; }
 
 /* ---------- Spielstand ---------- */
 const FRESH = { cash: 250, loot: 0, stars: 0, unseen: 0, hour: 16.4, goal: 0, sold: 0, robbed: 0, set: [], garage: null, bust: 0, order: 'zuffen', play: 0 }, KEEP = ['cash', 'loot', 'hour', 'goal', 'sold', 'robbed', 'set', 'garage', 'order', 'play'];
