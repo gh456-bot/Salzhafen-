@@ -110,8 +110,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 <div class="panel sheet" id="setup" hidden><h2>Controller einrichten</h2><p id="cinfo"></p><p id="cstep" class="big" style="font-size:28px;margin:10px 0" role="status"></p><p id="clive"></p><div class="row"><button class="main" id="cgo">Tasten neu zuordnen</button><button id="cskip" hidden>Überspringen</button><button id="cdel">Zuordnung löschen</button><button id="cx">Schließen</button></div></div>
 <div class="panel sheet" id="pause" hidden><h2 id="ptitle">Pause</h2><div id="board"></div><div class="grid"><button class="main" id="bres">Weiter</button><button id="bset2">Einstellungen</button><button id="bkeys2">Steuerung</button><button id="bquit">Zum Hauptmenü</button></div></div>
 <div id="ph" hidden><span><b>Stick / Kreuz</b> bewegen</span><span><b id="pha">A / ✕</b> wählen</span><span id="phb"><b id="phc">B / ○</b> zurück</span></div>
+<div id="boot" style="position:fixed;z-index:60;left:12px;right:12px;bottom:12px;background:#fff6ea;color:#0d3a42;border:3px solid #ff6a4a;border-radius:8px;padding:12px 16px;font-weight:700">Spiel wird geladen … Bleibt dieser Hinweis stehen? Dann öffne den Link direkt in Safari, nicht in der Vorschau einer anderen App.</div>
+<script>addEventListener('error',function(e){var b=document.getElementById('boot');if(b&&e.message){b.hidden=false;b.textContent='Fehler, bitte Foto davon an Claude schicken: '+e.message+' (Zeile '+e.lineno+')'}})</script>
 <div id="tap" hidden>Für Ton einmal auf den Bildschirm tippen</div>
-<div id="turn">Dreh dein Handy quer, dann siehst du mehr.</div>
+<div id="turn">Dreh dein Gerät quer, dann siehst du mehr.</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
@@ -248,7 +250,7 @@ function nextCell(a,goal){const f=field(...goal),c=cellOf(a),l=lvl(a),n=l*WH+c,R
 T.ShaderChunk.bumpmap_pars_fragment=T.ShaderChunk.bumpmap_pars_fragment.replace('normalize( dFdx( surf_pos.xyz ) )','normalize( dFdx( surf_pos.xyz ) + vec3( 1e-6 ) )').replace('normalize( dFdy( surf_pos.xyz ) )','normalize( dFdy( surf_pos.xyz ) + vec3( 1e-6 ) )').replace('return normalize( abs( fDet ) * surf_norm - vGrad );','vec3 q = abs( fDet ) * surf_norm - vGrad; return dot( q, q ) > 1e-12 ? normalize( q ) : surf_norm;');
 const R=new T.WebGLRenderer({canvas:$('v'),antialias:true,powerPreference:'high-performance'});
 R.autoClear=false;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.ACESFilmicToneMapping;
-let quality=Math.min(devicePixelRatio||1,1.6);
+const maxQ=()=>Math.min(devicePixelRatio||1,1.6,Math.sqrt(1.25e6/(innerWidth*innerHeight||1)));let quality=maxQ(); // große Bildschirme (iPad) nicht mit Bildpunkten überlasten
 const S=new T.Scene(),cam=new T.PerspectiveCamera(74,1,.05,500);cam.rotation.order='YXZ';
 const S2=new T.Scene(),cam2=new T.PerspectiveCamera(52,1,.01,10);S.fog=new T.Fog('#ccc',45,170);
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(quality);R.setSize(w,h,false);cam.aspect=cam2.aspect=w/h;cam2.updateProjectionMatrix()}
@@ -753,7 +755,8 @@ const mapTxt=()=>$('bmap').textContent='Karte: '+(MAPS[O.map]?.n||'Zufall')+(MAP
 function cycleMap(d){O.map=((MAPS[O.map]?O.map:MAPS.length)+d+MAPS.length+1)%(MAPS.length+1);save();mapTxt();if(MAPS[O.map]){$('minfo').textContent=MAPS[O.map].info;clearTimeout(mapT);mapT=setTimeout(()=>{if(G.mode==='menu'&&MAPS[O.map])setMap(O.map)},320)}else $('minfo').textContent='Jedes Match eine andere Karte'}
 $('bmap').onclick=()=>cycleMap(1);if(!Number.isInteger(O.map)||O.map<0||O.map>MAPS.length)O.map=0;mapTxt();
 $('bdiff').onclick=()=>{O.diff=(O.diff+1)%3;save();opts()};
-const full=()=>{if(dev==='pad'||!matchMedia('(pointer:coarse)').matches)return;try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(e){}};
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
+const full=()=>{if(ios||dev==='pad'||!matchMedia('(pointer:coarse)').matches)return;try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(e){}};
 let saved=null;const begin=s=>{audio();full();hide('menu');newMatch(s)};
 $('bplay').onclick=()=>begin();$('bcont').onclick=()=>begin(saved);
 $('bset').onclick=$('bset2').onclick=()=>show('set');$('bkeys').onclick=$('bkeys2').onclick=()=>show('keys');$('bsetx').onclick=()=>hide('set');$('bkeysx').onclick=()=>hide('keys');
@@ -768,6 +771,12 @@ for(const n of['pointerdown','pointerup','touchend','click','keydown'])addEventL
 addEventListener('click',e=>{const b=e.target.closest?.('.panel button');if(b&&!b.id.startsWith('s-')&&!b.classList.contains('pm'))snd('ok')},true);
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend()?.catch?.(()=>{});else AC.resume()?.catch?.(()=>{})});
 /* Touch */
+/* Tippen direkt beim Loslassen auswerten: manche iPads liefern den Klick zu spät oder gar nicht */
+let tapB=null,tapX=0,tapY=0,tapEnd=0;
+addEventListener('pointerdown',e=>{tapB=e.pointerType==='mouse'?null:e.target.closest?.('.panel button');tapX=e.clientX;tapY=e.clientY},true);
+addEventListener('pointercancel',()=>tapB=null,true);
+addEventListener('pointerup',e=>{const b=tapB;tapB=null;if(!b||b.disabled||Math.hypot(e.clientX-tapX,e.clientY-tapY)>16)return;tapEnd=performance.now()+700;b.click()},true);
+addEventListener('click',e=>{if(e.isTrusted&&performance.now()<tapEnd&&e.target.closest?.('.panel button')){e.stopImmediatePropagation();e.preventDefault()}},true);
 let stickId=null,sx=0,sy=0;const looks=new Map();
 $('touch').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;setDev('touch');e.preventDefault();const b=e.target.closest('button');
  if(b){b.classList.add('on');const id=b.id;if(id==='tf')TT.fire=1;if(id==='ta')TT.ads^=1;if(id==='tj')TT.jump=1;if(id==='tc')TT.crouch^=1;if(id==='tr'){TT.use=1;I.reload=1}if(id==='tw')I.swap=1;if(id==='td'){dropBomb(P);b.classList.remove('on');return}if(id==='tg')I.frag=1;if(id==='ts')I.smoke=1;if(id==='tp'){b.classList.remove('on');pause();return}looks.set(e.pointerId,{x:e.clientX,y:e.clientY,b})}
@@ -856,14 +865,15 @@ const snap=()=>({map:CUR,score:[...G.score],round:G.round,a:A.map(({money,own,sl
 G.sim=sim;G.scene=S;G.newMatch=newMatch;G.canUse=canUse;G.dropBomb=dropBomb;G.snd=snd;G.dz=dz;G.SND=SND;G.field=field;G.setMap=setMap;G.MAPS=MAPS;G.mapCheck=mapCheck;G.lvl=lvl;G.R=R;G.cam3=cam;G.nextCell=nextCell;G.ray=ray;G.los=los;G.site=0;G.M=()=>({W,H,WH,SITE,SP,NY,HB});G.O=O;
 let lastT=performance.now(),slow=0,fr=0;
 let resize=false;
-function loop(now){requestAnimationFrame(loop);if(resize){resize=false;size()} // direkt vor dem Zeichnen, sonst blitzt ein leeres Bild auf
+let crawl=false,lastDraw=0;function loop(now){requestAnimationFrame(loop);if(resize){resize=false;size()} // direkt vor dem Zeichnen, sonst blitzt ein leeres Bild auf
  const raw=(now-lastT)/1000,dt=Math.min(.05,raw);lastT=now;const pr=padRead(dt);
  if(G.mode==='game'&&!G.paused&&!G.stop){sim(dt,pr)}
- audioTick(dt);draw(G.paused?0:dt);if(G.mode==='game')hud(dt);
- if(raw<.2){slow+=raw;if(++fr>=90){if(slow/fr>.026&&quality>.75){quality=Math.max(.75,quality*.82);resize=true}fr=slow=0}}}
+ audioTick(dt);if(!(crawl&&(G.mode==='menu'||openPanel())&&now-lastDraw<900)){lastDraw=now;draw(G.paused?0:dt)} // sehr langsame Geräte: im Menü selten zeichnen, damit Tippen sofort wirkt
+ if(G.mode==='game')hud(dt);
+ if(raw<2){slow+=raw;if(++fr>=90||slow>2.5&&fr>4){const m=slow/fr;if(m>.026){if(quality>.5){quality=Math.max(.5,quality*(m>.06?.6:.82));resize=true}else if(m>.05)LEVEL.traverse(o=>{if(o.isPointLight)o.visible=false})}crawl=m>.09;fr=slow=0}}}
 const start=d=>{if(d?.score){saved=d;$('bcont').hidden=false}};
 const hot=window.claude?.hot;try{hot?.snapshot?.(()=>G.mode==='game'?snap():saved||{});hot?.ready?hot.ready(start):start(hot?.data)}catch(e){}
 setMap(MAPS[O.map]?O.map:0);$('minfo').textContent=MAPS[O.map]?.info||'Jedes Match eine andere Karte';
-requestAnimationFrame(loop);
+$('boot').hidden=true;requestAnimationFrame(loop);
 }
 </script></body></html>
