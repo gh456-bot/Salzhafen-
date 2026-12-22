@@ -248,18 +248,22 @@ function nextCell(a,goal){const f=field(...goal),c=cellOf(a),l=lvl(a),n=l*WH+c,R
 /* ---------- Szene ---------- */
 // Relief absichern: ohne das entsteht NaN (schwarze Wand), wenn man genau parallel zur Wand blickt
 T.ShaderChunk.bumpmap_pars_fragment=T.ShaderChunk.bumpmap_pars_fragment.replace('normalize( dFdx( surf_pos.xyz ) )','normalize( dFdx( surf_pos.xyz ) + vec3( 1e-6 ) )').replace('normalize( dFdy( surf_pos.xyz ) )','normalize( dFdy( surf_pos.xyz ) + vec3( 1e-6 ) )').replace('return normalize( abs( fDet ) * surf_norm - vGrad );','vec3 q = abs( fDet ) * surf_norm - vGrad; return dot( q, q ) > 1e-12 ? normalize( q ) : surf_norm;');
+// Oberflächen in der Ferne schärfer abtasten
+T.ShaderChunk.map_fragment=T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )','texture2D( map, vMapUv, -0.7 )');
 const R=new T.WebGLRenderer({canvas:$('v'),antialias:true,powerPreference:'high-performance'});
 R.autoClear=false;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.ACESFilmicToneMapping;
-const maxQ=()=>Math.min(devicePixelRatio||1,1.6,Math.sqrt(1.25e6/(innerWidth*innerHeight||1)));let quality=maxQ(); // große Bildschirme (iPad) nicht mit Bildpunkten überlasten
+/* Bildschärfe: sicher anfangen, bei flüssigem Bild schrittweise bis topQ erhöhen */
+const capQ=(max,px)=>Math.min(devicePixelRatio||1,max,Math.sqrt(px/(innerWidth*innerHeight||1)));let sharp=1,limQ=9,quality=capQ(1.6,1.25e6);
+const topQ=()=>Math.min(limQ,capQ(2.3,2.6e6)*sharp);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(74,1,.05,500);cam.rotation.order='YXZ';
 const S2=new T.Scene(),cam2=new T.PerspectiveCamera(52,1,.01,10);S.fog=new T.Fog('#ccc',45,170);
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(quality);R.setSize(w,h,false);cam.aspect=cam2.aspect=w/h;cam2.updateProjectionMatrix()}
 addEventListener('resize',size);size();
-const tex=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t};
+const tex=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t};
 const soft=tex(64,64,g=>{const r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.5,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
 /* Oberflächen: Farbe und Relief werden zusammen gemalt, 4 x 4 Meter je Kachel */
 function wall(draw){const N=512,c=document.createElement('canvas'),d=document.createElement('canvas');c.width=c.height=d.width=d.height=N;const g=c.getContext('2d'),b=d.getContext('2d');b.fillStyle='#999';b.fillRect(0,0,N,N);draw(g,b,N);
- const m=(q,srgb)=>{const t=new T.CanvasTexture(q);if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t};return{map:m(c,1),bump:m(d)}}
+ const m=(q,srgb)=>{const t=new T.CanvasTexture(q);if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=16;return t};return{map:m(c,1),bump:m(d)}}
 const both=(g,b,c,h,x,y,w,q)=>{g.fillStyle=c;g.fillRect(x,y,w,q);b.fillStyle=h;b.fillRect(x,y,w,q)};
 const speck=(g,N,n,a,s=3)=>{for(let i=0;i<n;i++){g.fillStyle=`rgba(${Math.random()<.55?'30,24,20':'255,250,240'},${rnd(a)})`;g.fillRect(rnd(N),rnd(N),rnd(.6,s),rnd(.6,s))}};
 /* wolkige, nahtlos kachelbare Flecken in mehreren Größen: macht Flächen natürlich */
@@ -328,11 +332,11 @@ const PROPS={
  brunnen:{col:[[.2,0,.2,1.8,.9,1.8]],draw(b,p){p(cyl(.85,.85,16),'stein','#fff',1,.42,1);p(cyl(.92,.1,16),'schnee','#fff',1,.9,1);for(const x of[.25,1.65])b(x,.9,.95,x+.1,2.2,1.05,'dielen');b(.1,2.2,.4,1.9,2.32,1.6,'dielen','#7a5a40');b(.1,2.32,.4,1.9,2.42,1.6,'schnee')}}};
 /* Stimmungen */
 const THEME={
- salz:{walls:['rot','sand','blau','ocker','gruen','rosa','creme','lila'],roof:'dachziegel',base:'sockel',top:[4.3,7.9],frame:'#d8cdbb',door:['#2e5f5c','#7b3f31','#3a4a52'],shut:['#2f6f6b','#8a4a3a','#33525c'],lit:.12,sky:['#4d7f95','#a7b9b4','#f2c79a','#ec9f7f'],cloud:'255,226,205',sun:'#fff0c8',sunA:[-34,44,-26],sc:'#ffd2a0',si:3.4,hs:'#dfe6ea',hg:'#a08470',hi:1.9,fog:['#e9b699',45,180],exp:.98},
- funk:{walls:['betonwand','fassade'],roof:'beton',base:'betonwand',top:[2.7,2.71],plain:1,frame:'#444b50',door:['#444b50'],lit:.1,sky:['#6f8393','#9dabb3','#c5c8c5','#d9d3c8'],cloud:'245,246,246',sun:'#fffbea',sunA:[-30,40,34],sc:'#fff0da',si:2.6,hs:'#dbe5ec',hg:'#8d8a80',hi:2.1,fog:['#bfc6c9',50,200],exp:.98},
- fabrik:{walls:['altziegel','blech','altziegel','betonwand'],roof:'blech',base:'sockel',top:[4.5,8.4],frame:'#5d676b',door:['#4b5a52','#5b4636'],lit:.06,sky:['#7a93a5','#aebcc2','#d8d5c6','#e4d2b2'],cloud:'250,248,242',sun:'#fff6da',sunA:[30,42,-26],sc:'#ffe6c0',si:3.1,hs:'#dce6ee',hg:'#8f7f6d',hi:1.8,fog:['#d3cdbf',50,190],exp:.96},
- schnee:{walls:['blockhaus','stein','putzhell','blockhaus','holzwand'],roof:'schnee',base:'stein',top:[3.8,6.4],frame:'#5b3a24',door:['#5b3a24','#3f4d45'],shut:['#4b6147','#7b3a2f'],lit:.45,sky:['#4f78a8','#8fb2d3','#cfe0ec','#f0e6dc'],cloud:'255,255,255',sun:'#ffffff',sunA:[-32,34,30],sc:'#fff0dc',si:2.5,hs:'#cfe0f4',hg:'#a9b7c8',hi:1.75,fog:['#dbe6ef',40,170],exp:.88},
- nacht:{walls:['fassaderot','betonwand','altziegel','fassade','putzhell'],roof:'dachpappe',base:'betonwand',top:[5.5,10.5],frame:'#2f3438',door:['#33302e','#22384a'],lit:.42,sky:['#070b18','#0e1630','#1d2444','#3a2f4c'],cloud:'70,74,104',sun:'#dfe6ff',sunA:[-28,46,-22],sc:'#9db4ff',si:1.0,hs:'#8d9cd0',hg:'#4a4454',hi:1.35,fog:['#171b30',28,130],exp:1.15,night:1}};
+ salz:{walls:['rot','sand','blau','ocker','gruen','rosa','creme','lila'],roof:'dachziegel',base:'sockel',top:[4.3,7.9],frame:'#d8cdbb',door:['#2e5f5c','#7b3f31','#3a4a52'],shut:['#2f6f6b','#8a4a3a','#33525c'],lit:.12,sky:['#4d7f95','#a7b9b4','#f2c79a','#ec9f7f'],cloud:'255,226,205',sun:'#fff0c8',sunA:[-34,44,-26],sc:'#ffd2a0',si:3.4,hs:'#dfe6ea',hg:'#a08470',hi:1.9,fog:['#e9b699',65,240],exp:.98},
+ funk:{walls:['betonwand','fassade'],roof:'beton',base:'betonwand',top:[2.7,2.71],plain:1,frame:'#444b50',door:['#444b50'],lit:.1,sky:['#6f8393','#9dabb3','#c5c8c5','#d9d3c8'],cloud:'245,246,246',sun:'#fffbea',sunA:[-30,40,34],sc:'#fff0da',si:2.6,hs:'#dbe5ec',hg:'#8d8a80',hi:2.1,fog:['#bfc6c9',70,260],exp:.98},
+ fabrik:{walls:['altziegel','blech','altziegel','betonwand'],roof:'blech',base:'sockel',top:[4.5,8.4],frame:'#5d676b',door:['#4b5a52','#5b4636'],lit:.06,sky:['#7a93a5','#aebcc2','#d8d5c6','#e4d2b2'],cloud:'250,248,242',sun:'#fff6da',sunA:[30,42,-26],sc:'#ffe6c0',si:3.1,hs:'#dce6ee',hg:'#8f7f6d',hi:1.8,fog:['#d3cdbf',70,250],exp:.96},
+ schnee:{walls:['blockhaus','stein','putzhell','blockhaus','holzwand'],roof:'schnee',base:'stein',top:[3.8,6.4],frame:'#5b3a24',door:['#5b3a24','#3f4d45'],shut:['#4b6147','#7b3a2f'],lit:.45,sky:['#4f78a8','#8fb2d3','#cfe0ec','#f0e6dc'],cloud:'255,255,255',sun:'#ffffff',sunA:[-32,34,30],sc:'#fff0dc',si:2.5,hs:'#cfe0f4',hg:'#a9b7c8',hi:1.75,fog:['#dbe6ef',60,230],exp:.88},
+ nacht:{walls:['fassaderot','betonwand','altziegel','fassade','putzhell'],roof:'dachpappe',base:'betonwand',top:[5.5,10.5],frame:'#2f3438',door:['#33302e','#22384a'],lit:.42,sky:['#070b18','#0e1630','#1d2444','#3a2f4c'],cloud:'70,74,104',sun:'#dfe6ff',sunA:[-28,46,-22],sc:'#9db4ff',si:1.0,hs:'#8d9cd0',hg:'#4a4454',hi:1.35,fog:['#171b30',40,170],exp:1.15,night:1}};
 const hemi=new T.HemisphereLight('#fff','#888',2),sun=new T.DirectionalLight('#fff',2.5);S.add(hemi,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;
 S2.add(new T.HemisphereLight('#fff4e8','#77808c',2.2));{const l=new T.DirectionalLight('#ffe6c4',2.4);l.position.set(-1,2,1);S2.add(l)}
 let LEVEL=null;
@@ -352,7 +356,7 @@ function skyline(k,add,L){const X=W*C,Z=H*C;
  if(k==='schnee'){ring(40,4,26,(x,z)=>tree(x,z,rnd(1.2,2.2),['#2f4636','#38503f']));ring(13,95,150,(x,z,i)=>{const h=rnd(48,86),g=new T.ConeGeometry(h*.75,h,7,5),p=g.attributes.position;for(let j=0;j<p.count;j++)if(p.getY(j)<h*.49)p.setXYZ(j,p.getX(j)*rnd(.8,1.2),p.getY(j)+rnd(-3,3),p.getZ(j)*rnd(.8,1.2));g.computeVertexNormals();L(g,i%2?'#c4d0dd':'#dfe7ef',x,h/2-8,z)})}
  if(k==='nacht'){const t=tex(128,256,(g,w,h)=>{g.fillStyle='#141826';g.fillRect(0,0,w,h);for(let y=6;y<h;y+=12)for(let x=5;x<w;x+=11)if(Math.random()<.36){g.fillStyle=pick(['#ffd993','#ffe9bd','#a9cfff','#e8a75e']);g.fillRect(x,y,6,7)}});ring(38,14,75,(x,z)=>{const h=rnd(18,58),m=new T.Mesh(new T.BoxGeometry(rnd(9,16),h,rnd(9,16)),new T.MeshBasicMaterial({map:t,color:'#c8c8d8'}));m.position.set(x,h/2,z);add.add(m)})}}
 /* Baut die komplette Karte; die alte wird vollständig freigegeben */
-function setMap(i){if(i===CUR)return;CUR=i;const d=MD=MAPS[i],th=THEME[d.th];if(LEVEL){LEVEL.traverse(o=>{o.geometry?.dispose();const m=o.material;if(m){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});S.remove(LEVEL)}texC={};geometry(d);const add=LEVEL=new T.Group();S.add(add);
+function setMap(i){if(i===CUR)return;CUR=i;settle=2;const d=MD=MAPS[i],th=THEME[d.th];if(LEVEL){LEVEL.traverse(o=>{o.geometry?.dispose();const m=o.material;if(m){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});S.remove(LEVEL)}texC={};geometry(d);const add=LEVEL=new T.Group();S.add(add);
  const Q={},G0=n=>Q[n]=Q[n]||Geo(),V=VIS,hs=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s)};
  for(const[x0,y0,z0,x1,y1,z1,t,c,o]of V.box){const g=G0(t);g.box(x0,y0,z0,x1,y1,z1,c,.94);if(y0!==0)(o===1?G0('decke'):g).under(x0,y0,z0,x1,z1,o===1?'#ffffff':c)}
  for(const[x0,z0,x1,z1,y,t]of V.floor)G0(t).top(x0,z0,x1,z1,y);
@@ -521,7 +525,7 @@ function audioTick(dt){const on=AC&&AC.state==='running';if((tapT-=dt)<0){tapT=.
 
 /* ---------- Zustand ---------- */
 const LV=[{n:'Leicht',react:.75,turn:3.2,err:.06},{n:'Mittel',react:.45,turn:5,err:.036},{n:'Schwer',react:.24,turn:8,err:.019}];
-const O={diff:0,sens:1,vert:1,adsens:1,dead:.14,inv:0,assist:1,sound:1,music:1,rumble:1,mark:1,map:0};try{Object.assign(O,JSON.parse(localStorage.getItem('salzhafen')||'{}'))}catch(e){}
+const O={diff:0,sens:1,vert:1,adsens:1,dead:.14,inv:0,assist:1,sound:1,music:1,rumble:1,mark:1,map:0,sharp:1};try{Object.assign(O,JSON.parse(localStorage.getItem('salzhafen')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('salzhafen',JSON.stringify(O))}catch(e){}};
 const NAMES=['Du','Fiete','Juna','Momo','Kalle','Rosa','Pelle','Wanda'],WIN=6,HALF=5;
 const mk=i=>({i,name:NAMES[i],team:i<4?0:1,human:i===0,x:0,y:0,z:0,vy:0,yaw:0,pitch:0,hp:0,armor:0,money:800,own:[ 'spatz',null],slot:0,ammo:{},cool:0,rl:0,k:0,d:0,heat:0,frag:0,smoke:0,kit:0,use:0,speed:0,step:0,crouch:0,spot:-9,f:i?figure(i<4?0:1):null});
@@ -748,20 +752,20 @@ function shop(){$('bm').textContent=P.money+' $';SHOP.forEach(s=>{const b=$('s-'
 function openBuy(){if(G.phase!=='buy')return;shop();show('buy')}
 function closeBuy(){if(!$('buy').hidden)hide('buy')}
 /* Regler: Schlüssel, Name, kleinster und größter Wert, Schritt, Standard (alles in Prozent) */
-const SL=[['sens','Tempo der Sicht',10,300,5,100],['vert','Hoch/runter-Tempo',20,200,5,100],['adsens','Tempo beim Zielen',10,200,5,100],['assist','Zielhilfe',0,150,5,100],['dead','Stick-Totzone',2,40,1,14],['sound','Lautstärke',0,100,5,100],['music','Musik',0,100,5,100],['rumble','Vibration',0,100,5,100]];
+const SL=[['sens','Tempo der Sicht',10,300,5,100],['vert','Hoch/runter-Tempo',20,200,5,100],['adsens','Tempo beim Zielen',10,200,5,100],['assist','Zielhilfe',0,150,5,100],['dead','Stick-Totzone',2,40,1,14],['sound','Lautstärke',0,100,5,100],['music','Musik',0,100,5,100],['rumble','Vibration',0,100,5,100],['sharp','Bildschärfe',50,130,5,100]];
 const TG=[['inv','Hoch/Runter',['normal','umgekehrt']],['mark','Gegner-Pfeil',['aus','an']]];
 $('opts').innerHTML=SL.map(([k,n,a,b,st])=>`<div class="sl" id="o-${k}" tabindex="-1"><label for="r-${k}">${n}</label><output id="v-${k}"></output><button class="pm" data-k="${k}" data-d="-1" aria-label="${n} weniger">−</button><input type="range" id="r-${k}" min="${a}" max="${b}" step="${st}"><button class="pm" data-k="${k}" data-d="1" aria-label="${n} mehr">+</button></div>`).join('');
 $('toggles').innerHTML=TG.map(([k,n])=>`<button id="o-${k}"><b>${n}</b><span></span></button>`).join('')+'<button id="o-reset"><b>Standardwerte</b><span>alles zurücksetzen</span></button>';
 const pct=k=>Math.round(O[k]*100);
 function opts(){for(const[k,,a,b,,d]of SL){const v=Number(O[k]);O[k]=(O[k]===null||!Number.isFinite(v)?d:clamp(Math.round(v*100),a,b))/100;const e=$('r-'+k);e.value=pct(k);e.style.setProperty('--p',(pct(k)-a)/(b-a)*100+'%');$('v-'+k).textContent=pct(k)+' %'}
  TG.forEach(([k,,v])=>$('o-'+k).lastChild.textContent=v[O[k]?1:0]);if(!LV[O.diff])O.diff=0;$('bdiff').textContent='Gegner: '+LV[O.diff].n}
-function setPct(k,v){O[k]=v/100;opts();save()}
+function setPct(k,v){O[k]=v/100;if(k==='sharp'){sharp=O.sharp;limQ=9;setQ(topQ())}opts();save()}
 function step(k,d){const[,,a,b,st]=SL.find(q=>q[0]===k),v=pct(k),n=clamp(d>0?(Math.floor(v/st+1e-6)+1)*st:(Math.ceil(v/st-1e-6)-1)*st,a,b);if(n!==v){setPct(k,n);snd('ui')}}
 SL.forEach(([k])=>$('r-'+k).oninput=e=>setPct(k,+e.target.value));
 document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>step(b.dataset.k,+b.dataset.d));
 TG.forEach(([k])=>$('o-'+k).onclick=()=>{O[k]=O[k]?0:1;save();opts()});
-$('o-reset').onclick=()=>{SL.forEach(q=>O[q[0]]=q[5]/100);O.inv=0;O.mark=1;opts();save()};
-opts();
+$('o-reset').onclick=()=>{SL.forEach(q=>O[q[0]]=q[5]/100);O.inv=0;O.mark=1;sharp=1;limQ=9;opts();save()};
+opts();sharp=O.sharp;
 function keyList(ps){$('klist').innerHTML=[['Laufen','Linker Stick'],['Umsehen','Rechter Stick'],['Schießen','RT / R2'],['Zielen','LT / L2'],['Springen','A / ✕'],['Ducken','B / ○'],['Nachladen','X / □'],['Bombe legen/entschärfen: halten','X / □'],['Bombe ablegen','Steuerkreuz runter'],['Waffe wechseln','Y / △'],['Granate','RB / R1'],['Nebel','LB / L1'],['Einkaufen','Steuerkreuz hoch'],['Pause, Tabelle','Menü / Options']].map(([a,b])=>`<div><span>${a}</span><b>${ps&&b.includes(' / ')?b.split(' / ')[1]:b}</b></div>`).join('')}keyList(false);
 const mapTxt=()=>$('bmap').textContent='Karte: '+(MAPS[O.map]?.n||'Zufall')+(MAPS[O.map]?'':' (alle)');let mapT;
 function cycleMap(d){O.map=((MAPS[O.map]?O.map:MAPS.length)+d+MAPS.length+1)%(MAPS.length+1);save();mapTxt();if(MAPS[O.map]){$('minfo').textContent=MAPS[O.map].info;clearTimeout(mapT);mapT=setTimeout(()=>{if(G.mode==='menu'&&MAPS[O.map])setMap(O.map)},320)}else $('minfo').textContent='Jedes Match eine andere Karte'}
@@ -876,15 +880,23 @@ function hud(dt){G.msgT=(G.msgT||0)-dt;if(G.msgT<=0)txt('msg','');G.hitT=(G.hitT
  if(G.b)dot(G.b.x,G.b.z,'#ff3a22',9);if(!att()&&!G.b){const q=G.drop||(G.car!=null&&A[G.car]);if(q)dot(q.x,q.z,'#ff3a22',10)}A.forEach(a=>{if(a.hp<=0||a.human)return;if(!a.team)dot(a.x,a.z,'#12786f',6);else if(G.time-a.spot<1.2)dot(a.x,a.z,'#d012b8',7)});
  if(live){rg.save();rg.translate(P.x*q,P.z*q);rg.rotate(-P.yaw);rg.fillStyle='#0d3a42';rg.beginPath();rg.moveTo(0,-12);rg.lineTo(8,8);rg.lineTo(-8,8);rg.fill();rg.restore()}}
 const snap=()=>({map:CUR,score:[...G.score],round:G.round,a:A.map(({money,own,slot,armor,frag,smoke,kit,k,d})=>({money,own:[...own],slot,armor,frag,smoke,kit,k,d}))});
-G.sim=sim;G.scene=S;G.newMatch=newMatch;G.canUse=canUse;G.dropBomb=dropBomb;G.snd=snd;G.dz=dz;G.SND=SND;G.field=field;G.setMap=setMap;G.MAPS=MAPS;G.mapCheck=mapCheck;G.lvl=lvl;G.R=R;G.cam3=cam;G.nextCell=nextCell;G.ray=ray;G.los=los;G.site=0;G.M=()=>({W,H,WH,SITE,SP,NY,HB});G.O=O;
+G.sim=sim;G.scene=S;G.newMatch=newMatch;G.canUse=canUse;G.dropBomb=dropBomb;G.snd=snd;G.dz=dz;G.SND=SND;G.field=field;G.setMap=setMap;G.MAPS=MAPS;G.mapCheck=mapCheck;G.lvl=lvl;G.R=R;G.tune=t=>{tune(t);return quality};G.cam3=cam;G.nextCell=nextCell;G.ray=ray;G.los=los;G.site=0;G.M=()=>({W,H,WH,SITE,SP,NY,HB});G.O=O;
 let lastT=performance.now(),slow=0,fr=0;
 let resize=false;
-let crawl=false,lastDraw=0;function loop(now){requestAnimationFrame(loop);if(resize){resize=false;size()} // direkt vor dem Zeichnen, sonst blitzt ein leeres Bild auf
+/* Schärfe an das Gerät anpassen. Manche Geräte zeigen fest 30 Bilder (Stromsparmodus): dann bringt weniger Schärfe nichts und wird zurückgenommen */
+let crawl=false,lastDraw=0,settle=2,okT=.026,was=null,good=0;
+const setQ=q=>{quality=q;resize=true;settle=.5};
+function tune(raw){if(raw>2||document.hidden)return;if(settle>0){settle-=Math.min(raw,.25);fr=slow=0;return}
+ slow+=raw;if(++fr<90&&!(slow>2.5&&fr>4))return;const m=slow/fr;fr=slow=0;crawl=m>.09;
+ if(was&&m>was.m*.9&&m<.045){okT=m*1.2;limQ=9;setQ(was.q);was=null;return}
+ if(m>okT){good=0;const low=m>.06?.5:.8;if(quality>low){was=was||{m,q:quality};limQ=quality*.88;setQ(Math.max(low,quality*(m>.06?.6:.85)))}else if(m>.05)LEVEL.traverse(o=>{if(o.isPointLight)o.visible=false})}
+ else{was=null;if(quality>topQ()+.01)setQ(topQ());else if(++good>1&&quality<topQ()-.02){good=0;setQ(Math.min(topQ(),quality*1.18))}}}
+function loop(now){requestAnimationFrame(loop);if(resize){resize=false;size()} // direkt vor dem Zeichnen, sonst blitzt ein leeres Bild auf
  const raw=(now-lastT)/1000,dt=Math.min(.05,raw);lastT=now;const pr=padRead(dt);
  if(G.mode==='game'&&!G.paused&&!G.stop){sim(dt,pr)}
  audioTick(dt);if(!(crawl&&(G.mode==='menu'||openPanel())&&now-lastDraw<900)){lastDraw=now;draw(G.paused?0:dt)} // sehr langsame Geräte: im Menü selten zeichnen, damit Tippen sofort wirkt
  if(G.mode==='game')hud(dt);
- if(raw<2){slow+=raw;if(++fr>=90||slow>2.5&&fr>4){const m=slow/fr;if(m>.026){if(quality>.5){quality=Math.max(.5,quality*(m>.06?.6:.82));resize=true}else if(m>.05)LEVEL.traverse(o=>{if(o.isPointLight)o.visible=false})}crawl=m>.09;fr=slow=0}}}
+ tune(raw)}
 const start=d=>{if(d?.score){saved=d;$('bcont').hidden=false}};
 const hot=window.claude?.hot;try{hot?.snapshot?.(()=>G.mode==='game'?snap():saved||{});hot?.ready?hot.ready(start):start(hot?.data)}catch(e){}
 setMap(MAPS[O.map]?O.map:0);$('minfo').textContent=MAPS[O.map]?.info||'Jedes Match eine andere Karte';
