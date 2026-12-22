@@ -17,7 +17,7 @@ class Gfx {
     this.grade = new L.ShaderPass({ uniforms: { tDiffuse: { value: null }, blur: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float blur,t;void main(){vec2 d=u-.5;float r=dot(d,d);vec3 c=texture2D(tDiffuse,u).rgb;
 if(blur>.001){float k=blur*smoothstep(.06,.4,r);for(int i=1;i<7;i++)c+=texture2D(tDiffuse,u-d*k*float(i)/6.).rgb;c/=7.;}
-float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.1);c=mix(c,c*c*(3.-2.*c),.22);c*=1.-r*.55;
+float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.2);c=mix(c,c*c*(3.-2.*c),.55);c*=1.-r*.35;
 c+=(fract(sin(dot(gl_FragCoord.xy+t,vec2(12.9898,78.233)))*43758.5)-.5)*.014;gl_FragColor=vec4(c,1.);}` }); this.passes.push(this.grade);
     this.passes.forEach(p => c.addPass(p)); c.setSize(w, h);
   }

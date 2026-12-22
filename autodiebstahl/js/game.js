@@ -1,7 +1,7 @@
 {
 const $ = q => document.querySelector(q), eur = n => Math.round(n).toLocaleString('de-DE') + ' €', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv = $('#view'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+R.toneMapping = T.AgXToneMapping; R.toneMappingExposure = 1.5; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
 const cam = new T.PerspectiveCamera(62, 1, .3, 1600);
 const gfx = new Gfx(R, scene, cam), resize = () => gfx.apply(); addEventListener('resize', resize); resize();
 // Spiegelungen im Lack: der Himmel als Umgebung

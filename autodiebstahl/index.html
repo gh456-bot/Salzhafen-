@@ -77,7 +77,10 @@ try {
   const P = 'three/addons/postprocessing/', L = await Promise.all(['EffectComposer', 'RenderPass', 'GTAOPass', 'UnrealBloomPass', 'OutputPass', 'ShaderPass'].map(n => import(P + n + '.js'))).catch(() => null);
   if (L) window.FX = Object.assign({}, ...L);                          // ohne Effekte läuft das Spiel trotzdem
   await Promise.race([document.fonts.load('700 25px "Barlow Condensed"', 'A'), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
-  for (const f of ['store', 'world', 'cars', 'sound', 'pad', 'gfx', 'game']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/' + f + '.js?v=5'; s.onload = ok; s.onerror = no; document.body.append(s); });
+  const names = ['asphalt', 'asphalt_n', 'bark', 'bark_n', 'beton', 'beton_h', 'brick', 'brick_h', 'grass', 'leaf', 'plaster', 'plaster_h', 'roof', 'roof_n', 'sky_day', 'sky_dusk', 'stone', 'stone_h', 'tuft', 'wood', 'wood_h']; let done = 0; window.IMG = {};
+  const load = (n, again) => new Promise(ok => { const i = new Image; i.onload = () => { IMG[n] = i; say(`Fotos werden geladen … ${++done} von ${names.length}`); ok(); }; i.onerror = () => again ? ok(load(n, false)) : (() => { const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); g.fillStyle = '#999'; g.fillRect(0, 0, 2, 2); IMG[n] = c; ok(); })(); i.src = 'img/' + n + '.webp'; });
+  await Promise.all(names.map(n => load(n, true))); say('Die Stadt wird gebaut …');
+  for (const f of ['store', 'world', 'cars', 'sound', 'pad', 'gfx', 'game']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/' + f + '.js?v=6'; s.onload = ok; s.onerror = no; document.body.append(s); });
   if (!window.spiel) throw new Error('Start fehlgeschlagen');
 } catch (e) { console.error(e); say('Das Spiel konnte nicht starten. Lade die Seite neu oder nimm einen Browser mit WebGL, zum Beispiel Chrome.'); }
 </script>

@@ -177,23 +177,46 @@ function carModel(id, color) {
 
 /* ---------- Figuren ---------- */
 const pedGeo = {};
-const SKIN = [0xf1c7a3, 0xd9a07a, 0x9a6544, 0x6b432b, 0xffd9ba], CLOTH = [0x3d5a80, 0xc1121f, 0x2a9d8f, 0xe9c46a, 0x6d597a, 0xf1f1ec, 0x31572c, 0xff8fab, 0x22262b];
-function pedModel(o = {}) {
-  const skin = o.skin ?? pick(SKIN), shirt = o.shirt ?? pick(CLOTH), pants = o.pants ?? pick([0x263044, 0x3f3a36, 0x5b6b7b, 0x1b1b1e, 0x8d7b68]), hair = o.hair ?? pick([0x20150f, 0x5a3820, 0xc99a4b, 0x8a8a8a, 0x7a2e18]);
-  const k = [skin, shirt, pants, hair, o.kind || 0].join(); let q = pedGeo[k];
-  if (!q) {
-    const t = new Batch, cap = (r, l, c, x, y, z = 0, sx = 1) => { const g = new T.CapsuleGeometry(r, l, 3, 10); g.scale(sx, 1, .72); t.geo(g, c, x, y, z); };
-    cap(.21, .34, shirt, 0, 1.2, 0, 1.12); cap(.19, .06, pants, 0, .92, 0, 1.05); t.geo(new T.CylinderGeometry(.065, .075, .14, 8), skin, 0, 1.53, 0);
-    const hd = new T.SphereGeometry(.145, 14, 10); hd.scale(.92, 1.15, 1); t.geo(hd, skin, 0, 1.69, .01);
-    const hr = new T.SphereGeometry(.158, 14, 8, 0, 7, 0, 1.45); hr.scale(.95, 1.12, 1.04); hr.rotateX(-.35); t.geo(hr, hair, 0, 1.71, -.012);
-    for (const d of [-1, 1]) t.box(d * .05, 1.7, .145, .025, .03, .02, 0x15181b); t.box(0, 1.645, .15, .03, .05, .035, skin);
-    if (o.kind === 'cop') { t.geo(new T.CylinderGeometry(.19, .165, .08, 14), 0x14213d, 0, 1.83, 0); t.box(0, 1.79, .15, .24, .02, .13, 0x0d1117); t.box(0, 1.22, .165, .34, .1, .02, 0xe8f04a); t.box(0, 1.22, -.165, .34, .1, .02, 0xe8f04a); }
-    if (o.kind === 'me') { t.box(0, 1.665, .1, .27, .12, .12, 0x15181b); t.box(0, 1.2, -.2, .32, .42, .14, 0xf6c500); }
-    const limb = (r, l, c, tip, foot) => { const b = new Batch, g = new T.CapsuleGeometry(r, l, 3, 8); g.translate(0, -l / 2, 0); b.geo(g, c); if (foot) b.box(0, -l - r - .04, .05, .12, .1, .27, 0x1c1c1e); else b.geo(new T.SphereGeometry(r * 1.05, 8, 6), tip, 0, -l - r * .6, 0); return b.build(); };
-    q = pedGeo[k] = { t: t.build(), arm: limb(.058, .5, shirt, skin), leg: limb(.082, .7, pants, 0, 1) };
-  }
-  const g = new T.Group, rig = new T.Group, m = (ge, x, y) => { const o = new T.Mesh(ge, M.plain); o.castShadow = true; o.position.set(x, y, 0); rig.add(o); return o; };
-  m(q.t, 0, 0); g.add(rig); return { g, rig, al: m(q.arm, .27, 1.42), ar: m(q.arm, -.27, 1.42), ll: m(q.leg, .1, .9), lr: m(q.leg, -.1, .9), ph: Math.random() * 6 };
+const SKIN = [0xe8b994, 0xd09a72, 0x9a6544, 0x6b432b, 0xf0c8a8], CLOTH = [0x3b4a5e, 0x7d2a2a, 0x2f5a52, 0x8a7a5a, 0x4a4252, 0xd8d5cc, 0x3c4a35, 0x9a6a5a, 0x22262b, 0x6a7a88, 0x1f2f4a];
+// Körperteil aus elliptischen Ringen [x, y, z, Breite, Tiefe], Normalen glatt
+function tube(b, R, col, cap = true, N = 14) {
+  const k = [].concat(col).map(c => Batch.col(c)), P = R.map(([x, y, z, a, c]) => Array.from({ length: N + 1 }, (_, i) => { const t = i / N * Math.PI * 2; return [x + Math.cos(t) * a, y, z + Math.sin(t) * c]; })), nr = (i, j) => { const u = P[i][(j + 1) % N], v = P[i][(j + N - 1) % N], p = P[Math.min(i + 1, R.length - 1)][j % N], q = P[Math.max(i - 1, 0)][j % N], a = [u[0] - v[0], u[1] - v[1], u[2] - v[2]], c = [p[0] - q[0], p[1] - q[1], p[2] - q[2]], n = [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]], t = (j % N) / N * Math.PI * 2, s = n[0] * Math.cos(t) + n[2] * Math.sin(t) < 0 ? -1 : 1, l = Math.hypot(...n) || 1; return n.map(v => v * s / l); };
+  const put = (p, n, c) => { b.p.push(...p); b.n.push(...n); b.u.push(0, 0); b.c.push(c.r, c.g, c.b); }, up = R.at(-1)[1] > R[0][1];
+  for (let i = 0; i + 1 < R.length; i++) for (let j = 0; j < N; j++) { const c = k[Math.min(i, k.length - 1)], q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]; for (const [a, d] of up ? q : q.reverse()) put(P[a][d], nr(a, d), c); }
+  if (cap) for (const [i, d] of [[0, up ? -1 : 1], [R.length - 1, up ? 1 : -1]]) { const m = R[i].slice(0, 3); for (let j = 0; j < N; j++) for (const p of d > 0 ? [m, P[i][j + 1], P[i][j]] : [m, P[i][j], P[i][j + 1]]) put(p, [0, d, 0], k[i ? k.length - 1 : 0]); }
 }
-function walkAnim(m, v, dt) { m.ph += v * dt * 2.3; const a = Math.min(1, v / 5) * .85 + (v > .2 ? .18 : 0), s = Math.sin(m.ph) * a; m.ll.rotation.x = s; m.lr.rotation.x = -s; m.al.rotation.x = -s; m.ar.rotation.x = s; m.al.rotation.z = .1; m.ar.rotation.z = -.1; m.rig.rotation.x = Math.min(v, 7) * .02; m.rig.position.y = Math.abs(Math.cos(m.ph)) * a * .05; }
-function handsUp(m) { m.al.rotation.set(0, 0, 2.7); m.ar.rotation.set(0, 0, -2.7); }
+function pedModel(o = {}) {
+  const skin = o.skin ?? pick(SKIN), shirt = o.shirt ?? pick(CLOTH), pants = o.pants ?? pick([0x263044, 0x3f3a36, 0x4a5866, 0x1b1b1e, 0x75654f, 0x2b3a55]), hair = o.hair ?? pick([0x1c140f, 0x4a3020, 0xa8834a, 0x77736e, 0x5a2a1a]), fem = o.kind ? 0 : Math.random() < .5 ? 1 : 0, coat = o.kind ? 0 : Math.random() < .35 ? 1 : 0;
+  const key = [skin, shirt, pants, hair, o.kind || 0, fem, coat].join(); let q = pedGeo[key];
+  if (!q) {
+    const t = new Batch, w = fem ? .9 : 1, dark = c => new T.Color(c).multiplyScalar(.6).getHex(), S = (r, x, y, z, sx, sy, sz, c, a = 12, d = 9) => { const g = new T.SphereGeometry(r, a, d); g.scale(sx, sy, sz); t.geo(g, c, x, y, z); };
+    // Hose, Jacke mit Saum, Kragen, Hals
+    tube(t, [[0, .84, 0, .1, .085], [0, .9, -.005, .165, .115], [0, .99, -.005, .172 + fem * .012, .12]], pants);
+    tube(t, coat ? [[0, .62, -.005, .215, .15], [0, .8, -.005, .2, .14], [0, .98, 0, .182, .128], [0, 1.1, 0, .172 * w, .118], [0, 1.26, .008, .19 * w, .13], [0, 1.37, .004, .205 * w, .118], [0, 1.435, -.004, .188 * w, .098], [0, 1.47, -.01, .13 * w, .082], [0, 1.5, -.012, .085, .07]] : [[0, .93, -.003, .184, .13], [0, .955, -.003, .188, .133], [0, 1.02, 0, .176 * w, .124], [0, 1.1, 0, .168 * w, .117], [0, 1.26, .008, .188 * w, .128], [0, 1.37, .004, .203 * w, .116], [0, 1.435, -.004, .187 * w, .097], [0, 1.47, -.01, .13 * w, .08], [0, 1.5, -.012, .085, .07]], shirt, true, 18);
+    tube(t, [[0, 1.475, -.01, .082, .074], [0, 1.525, -.012, .07, .068]], dark(shirt)); tube(t, [[0, 1.48, -.008, .056, .056], [0, 1.585, .004, .052, .054]], skin, false);
+    // Kopf: Schädel, Kiefer, Nase, Ohren, Augen, Brauen, Mund
+    tube(t, [[0, 1.555, .035, .03, .034], [0, 1.575, .03, .05, .058], [0, 1.61, .018, .064, .078], [0, 1.655, .008, .073, .09], [0, 1.7, .002, .076, .095], [0, 1.745, -.004, .073, .092], [0, 1.785, -.01, .057, .074], [0, 1.808, -.012, .025, .034]], skin, true, 16);
+    S(.018, 0, 1.662, .1, .75, 1.5, 1.1, skin, 8, 6); for (const d of [-1, 1]) { S(.02, d * .076, 1.675, -.002, .45, 1.25, .8, skin, 8, 6); S(.0115, d * .029, 1.698, .083, 1.25, .75, .6, 0xeeeae4, 8, 6); S(.0062, d * .029, 1.698, .089, 1, 1, .6, 0x2a1d14, 6, 5); t.box(d * .029, 1.716, .083, .034, .006, .012, hair); } t.box(0, 1.622, .092, .038, .007, .006, 0x9a5a4c);
+    // Haare
+    const hc = (y, r) => tube(t, r, hair, true, 16); if (o.kind !== 'cop') { hc(0, [[0, 1.715, -.024, .083, .082], [0, 1.75, -.014, .083, .096], [0, 1.785, -.012, .07, .088], [0, 1.815, -.014, .045, .058], [0, 1.828, -.016, .012, .016]]); } hc(0, [[0, 1.6, -.05, .058, .045], [0, 1.66, -.036, .079, .066], [0, 1.72, -.026, .083, .08]]);
+    if (fem) hc(0, [[0, 1.42, -.085, .05, .025], [0, 1.5, -.08, .075, .034], [0, 1.6, -.058, .083, .05], [0, 1.7, -.03, .085, .075]]);
+    if (o.kind === 'cop') { tube(t, [[0, 1.738, -.004, .086, .102], [0, 1.77, -.004, .09, .106], [0, 1.79, .004, .118, .135], [0, 1.812, .002, .11, .125], [0, 1.82, 0, .04, .05]], [0x0d1117, 0x14213d, 0x14213d], true, 18); S(.06, 0, 1.742, .1, 1.25, .12, .8, 0x0a0c10); tube(t, [[0, 1.13, 0, .179, .124], [0, 1.2, .004, .193, .132]], 0xc9d63e, false, 18); t.box(0, 1.3, .14, .16, .045, .006, 0xf4f4f0); tube(t, [[0, .985, 0, .19, .135], [0, 1.03, 0, .186, .132]], 0x0d1014); for (const d of [-1, 1]) t.box(d * .17, .93, .04, .05, .13, .09, 0x0d1014); }
+    if (o.kind === 'me') { tube(t, [[0, 1.575, .036, .055, .066], [0, 1.61, .022, .07, .086], [0, 1.648, .012, .078, .1]], 0x15181b, false, 16); tube(t, [[0, 1.02, -.17, .13, .06], [0, 1.08, -.185, .15, .085], [0, 1.28, -.18, .148, .08], [0, 1.4, -.165, .115, .055], [0, 1.43, -.155, .06, .03]], 0x3b4034); t.box(0, 1.1, -.27, .19, .13, .03, 0x2e3229); t.box(0, 1.29, -.262, .2, .012, .012, 0xf6c500); for (const d of [-1, 1]) t.box(d * .1, 1.12, .128, .035, .3, .012, 0x2e3229); }
+    const part = f => { const b = new Batch; f(b); return b.build(); }, sl = o.kind === 'cop' ? 0x14213d : shirt;
+    q = pedGeo[key] = { t: t.build(),
+      arm: part(b => tube(b, [[0, .052, 0, .018, .03], [0, .042, 0, .036, .046], [0, .015, 0, .052, .06], [0, -.05, 0, .056, .061], [0, -.2, 0, .048, .053], [0, -.29, 0, .043, .047]], sl)),
+      fore: part(b => { tube(b, [[0, .02, 0, .043, .046], [0, -.08, .002, .043, .046], [0, -.21, .004, .034, .037]], sl); tube(b, [[0, -.2, .004, .024, .028], [0, -.235, .006, .02, .034], [0, -.28, .012, .021, .042], [0, -.325, .018, .017, .036], [0, -.365, .026, .01, .022]], skin, true, 10); }),
+      leg: part(b => tube(b, [[0, .03, -.003, .084, .1], [0, -.1, 0, .088, .098], [0, -.28, .004, .07, .08], [0, -.42, .004, .058, .066]], pants)),
+      shin: part(b => { tube(b, [[0, .03, .002, .056, .064], [0, -.08, -.008, .058, .068], [0, -.22, -.006, .05, .057], [0, -.38, 0, .05, .06]], pants); const so = fem ? 0x2a2522 : 0xd8d6d0, up = fem ? 0x33261f : pick([0x1c1c1e, 0x5a4030, 0xc8c8c4]); tube(b, [[0, -.46, .045, .046, .135], [0, -.435, .045, .048, .138]], so); tube(b, [[0, -.436, .044, .045, .132], [0, -.41, .036, .043, .118], [0, -.385, .01, .041, .08], [0, -.35, -.004, .04, .05]], up); }) };
+  }
+  const g = new T.Group, rig = new T.Group, m = (ge, x, y, par = rig) => { const e = new T.Mesh(ge, M.plain); e.castShadow = true; e.position.set(x, y, 0); par.add(e); return e; };
+  m(q.t, 0, 0); g.add(rig); const r = { g, rig, al: m(q.arm, .2 * (fem ? .91 : 1), 1.395), ar: m(q.arm, -.2 * (fem ? .91 : 1), 1.395), ll: m(q.leg, .088, .88), lr: m(q.leg, -.088, .88), ph: Math.random() * 6 };
+  r.fl = m(q.fore, 0, -.29, r.al); r.fr = m(q.fore, 0, -.29, r.ar); r.kl = m(q.shin, 0, -.42, r.ll); r.kr = m(q.shin, 0, -.42, r.lr); g.scale.setScalar(o.kind ? 1.02 : (fem ? .94 : 1.01) + Math.random() * .06); return r;
+}
+function walkAnim(m, v, dt) {
+  const run = clamp((v - 2.2) / 3, 0, 1), a = v > .15 ? lerp(.42, .85, run) * Math.min(1, v + .3) : 0, br = Math.sin((m.br = (m.br || 0) + dt * 1.6)) * .012; m.ph += v * dt * lerp(3.3, 1.9, run); const s = Math.sin(m.ph), c = Math.cos(m.ph);
+  m.ll.rotation.x = -s * a - run * .12; m.lr.rotation.x = s * a - run * .12; m.kl.rotation.x = a * (.12 + Math.max(0, c) * lerp(1.25, 1.7, run)); m.kr.rotation.x = a * (.12 + Math.max(0, -c) * lerp(1.25, 1.7, run));
+  m.al.rotation.set(s * a * .8, 0, .09); m.ar.rotation.set(-s * a * .8, 0, -.09); m.fl.rotation.x = -.16 - run * 1.15 - Math.max(0, -s) * a * .4; m.fr.rotation.x = -.16 - run * 1.15 - Math.max(0, s) * a * .4;
+  m.rig.rotation.x = Math.min(v, 7) * .022; m.rig.rotation.y = s * a * .1; m.rig.position.y = Math.abs(c) * a * .05 - a * .05 + br * .3;
+}
+function handsUp(m) { m.al.rotation.set(0, 0, 2.65); m.ar.rotation.set(0, 0, -2.65); m.fl.rotation.x = m.fr.rotation.x = -.35; }
