@@ -558,14 +558,14 @@ function mine(g){const a=(q,m,x,y,z)=>{const o=new T.Mesh(q,m);o.position.set(x,
 beacon.lamp=mine(beacon);beacon.visible=false;S.add(beacon);
 const bag=new T.Group();mine(bag);bag.scale.setScalar(.62);bag.position.set(0,.9,.42);
 /* ---------- Ton: alles wird live erzeugt, keine Dateien ---------- */
-let AC,noise,master,echo,sea,mus,voices=0;
+let AC,noise,master,echo,sea,seaF,seaL,amb='',mus,voices=0;
 function audio(){try{
  if(navigator.audioSession)navigator.audioSession.type='playback'; // iPhone: auch bei Stummschalter hörbar
  if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const sr=AC.sampleRate,buf=(ch,l,f)=>{const b=AC.createBuffer(ch,sr*l|0,sr);for(let c=0;c<ch;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=f(i/d.length)}return b};
   noise=buf(1,2,()=>Math.random()*2-1);master=AC.createGain();const lim=AC.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.16;master.connect(lim).connect(AC.destination);
   echo=AC.createConvolver();echo.buffer=buf(2,1.3,t=>(Math.random()*2-1)*(1-t)**4);const eg=AC.createGain();eg.gain.value=.5;echo.connect(eg).connect(master);
   // Meer: Rauschen, das langsam an- und abschwillt
-  const src=AC.createBufferSource(),lp=AC.createBiquadFilter(),lfo=AC.createOscillator(),lg=AC.createGain();src.buffer=noise;src.loop=true;lp.type='lowpass';lp.frequency.value=520;sea=AC.createGain();sea.gain.value=.05;lfo.frequency.value=.11;lg.gain.value=.028;lfo.connect(lg).connect(sea.gain);src.connect(lp).connect(sea).connect(master);src.start();lfo.start();
+  const src=AC.createBufferSource(),lp=AC.createBiquadFilter(),lfo=AC.createOscillator(),lg=AC.createGain();src.buffer=noise;src.loop=true;lp.type='lowpass';lp.frequency.value=520;sea=AC.createGain();sea.gain.value=.05;lfo.frequency.value=.11;lg.gain.value=.028;lfo.connect(lg).connect(sea.gain);src.connect(lp).connect(sea).connect(master);src.start();lfo.start();seaF=lp;seaL=lg;amb='';
   mus=AC.createGain();mus.gain.value=0;mus.connect(master);const me=AC.createGain();me.gain.value=.35;mus.connect(me).connect(echo);G.AC=AC;G.master=master}
  if(AC.state!=='running')AC.resume()?.catch?.(()=>{})}catch(e){}}
 /* Bausteine: N = gefiltertes Rauschen, B = Ton mit Tonhöhenverlauf; w = Verzögerung in Sekunden */
@@ -585,6 +585,9 @@ const SND={
  marder(N,B){N(1700,350,.06,.4);N(2400,1500,.03,.2,'bandpass',.03);B(160,.05,70,.22)},
  luchs(N,B){N(6000,1400,.04,.85);N(2100,220,.2,.6);B(260,.11,56,.85)},
  kranich(N,B){N(6600,1400,.05,.95);N(1800,140,.45,.8);B(190,.22,40,.9);N(1900,1300,.05,.2,'bandpass',.5)},
+ jump(N,B){N(700,1500,.1,.22,'bandpass')},
+ land(N,B){N(600,110,.16,.5);B(95,.09,45,.35,'sine')},
+ casing(N,B){B(4300,.05,4100,.05,'sine',.32);B(5200,.07,5000,.035,'sine',.42)},
  messer(N,B){N(2600,900,.13,.35,'bandpass');N(5200,3000,.05,.18,'highpass',.04)},
  flash(N,B){N(9000,2500,.06,1);N(3000,300,.4,.8);B(320,.1,60,.8)},
  molo(N,B){N(5200,1800,.12,.6);N(1500,250,.7,.7)},
@@ -626,15 +629,33 @@ function snd(kind,x,z,v=1){const f=SND[kind];if(!f||!AC||!O.sound||AC.state!=='r
  f((a,b,l,q,type='lowpass',w=0)=>keep(hissy(g,t+w,a,b,l,q,type),w+l),(a,l,b,q,type='triangle',w=0)=>keep(tone(g,t+w,a,l,b,q,type),w+l));
  voices++;last.onended=()=>{voices--;nodes.forEach(n=>n.disconnect())}}
 /* Eigene Hafenmusik: ruhige Akkorde mit zufälliger Melodie, im Menü und in der Kaufphase; bei scharfer Bombe tiefer Puls */
-let beatT=0,beat=0,gull=4,tapT=0;const CH=[[146.8,220,293.7,349.2],[116.5,174.6,233.1,293.7],[98,196,246.9,293.7],[110,164.8,220,261.6]],MEL=[293.7,349.2,392,440,523.3,587.3];
+/* Hauptmenü: eigene, leise Melodie über weichen Akkorden (0 = Pause) */
+const MCH=[[110,220,261.6,329.6],[87.3,174.6,220,261.6],[130.8,196,261.6,329.6],[98,196,246.9,293.7]],
+ MM=[659.3,0,523.3,0,587.3,659.3,0,0, 523.3,0,440,0,523.3,0,0,0, 659.3,0,784,0,659.3,587.3,0,0, 587.3,0,493.9,0,440,0,392,0];
+function menuNote(t,i){const e=i%8,c=MCH[(i>>3)%4],m=MM[i%32];if(!e){tone(mus,t,c[0],3,c[0],.22,'sine',.3);for(const f of c.slice(1))tone(mus,t,f,3.2,f,.075,'triangle',.9)}
+ if(e%2===0)tone(mus,t,c[1+(e/2)%3]*2,.7,c[1+(e/2)%3]*2,.035,'sine',.02);if(m){tone(mus,t,m,1.3,m,.12,'sine',.015);tone(mus,t,m*2,.5,m*2,.025,'sine',.01)}}
+/* Umgebung je Karte: [Filter, Frequenz, Lautstärke, Schwellen] */
+const AMB={salz:['lowpass',520,.05,.028],funk:['lowpass',950,.028,.014],fabrik:['lowpass',230,.11,.02],schnee:['bandpass',600,.09,.055],nacht:['highpass',2600,.035,.006],orbit:['lowpass',120,.2,.035]};
+function ambient(t){const p=AC.createGain();p.gain.value=.05;p.connect(echo);p.connect(master);let s;const th=MD?.th||'salz',n=2+Math.random()*3|0;
+ if(th==='salz'){const h=rnd(900,1250);for(let i=0;i<n;i++)s=tone(p,t+i*.27,h*1.25,.22,h*.8,.8,'sawtooth',.04)}
+ else if(th==='funk'){const h=rnd(2400,3600);for(let i=0;i<n+2;i++)s=tone(p,t+i*.14,h,.09,h*rnd(1.1,1.4),.7,'sine',.01)}
+ else if(th==='fabrik'){const h=rnd(280,520);for(const[m,w]of[[1,0],[2.76,0],[1,.5]])s=tone(p,t+w,h*m,.9,h*m*.99,.6,'triangle',.004)}
+ else if(th==='schnee')s=hissy(p,t,300,rnd(900,1400),2.4,1.6,'bandpass',6);
+ else if(th==='nacht')s=hissy(p,t,rnd(160,260),45,2.8,3.2,'lowpass');
+ else{const h=pick([880,1175,1568]);for(let i=0;i<n;i++)s=tone(p,t+i*.19,h*(i%2?1.5:1),.1,h*(i%2?1.5:1),.45,'sine',.008)}
+ s.onended=()=>p.disconnect()}
+let beatT=0,beat=0,gull=4,tapT=0,wasAir=0;const CH=[[146.8,220,293.7,349.2],[116.5,174.6,233.1,293.7],[98,196,246.9,293.7],[110,164.8,220,261.6]],MEL=[293.7,349.2,392,440,523.3,587.3];
 function audioTick(dt){const on=AC&&AC.state==='running';if((tapT-=dt)<0){tapT=.4;$('tap').hidden=!!on||!O.sound}if(!on)return;const t=AC.currentTime,calm=G.mode!=='game'||G.phase==='buy'||G.paused,hot=G.mode==='game'&&!G.paused&&G.phase==='live'&&G.b;
- master.gain.setTargetAtTime(O.sound*.95,t,.05);mus.gain.setTargetAtTime(O.music*(calm?(G.mode==='game'?.32:.5):hot?.5:0),t,.5);
+ master.gain.setTargetAtTime(O.sound*.95,t,.05);mus.gain.setTargetAtTime(O.music*(G.mode==='menu'?.55:calm?.32:hot?.5:0),t,.5);
+ {const th=MD?.th||'salz';if(th!==amb){amb=th;const[ty,f,v,l]=AMB[th]||AMB.salz;seaF.type=ty;seaF.frequency.value=f;sea.gain.setTargetAtTime(v,t,.3);seaL.gain.setTargetAtTime(l,t,.3)}}
  if(!O.music){beatT=t}else{if(beatT<t-.3)beatT=t+.05;while(beatT<t+.25){const c=CH[(beat>>3)%4],e=beat%8;
+   if(G.mode==='menu'){menuNote(beatT,beat);beat++;beatT+=.36;continue}
    if(calm){if(!e){tone(mus,beatT,c[0]/2,2.6,c[0]/2,.34,'triangle',.05);for(const f of c.slice(1))tone(mus,beatT,f,2.7,f,.07,'sawtooth',.7)}
     tone(mus,beatT,c[1+[0,1,2,1,2,1,0,2][e]],.42,c[1+[0,1,2,1,2,1,0,2][e]],.12,'triangle',.006);if(Math.random()<.24){const f=pick(MEL);tone(mus,beatT,f,.95,f,.13,'sine',.02)}if(e%4===2)hissy(mus,beatT,7000,5000,.05,.05,'highpass')}
    else if(hot&&e%2===0){tone(mus,beatT,58,.3,44,.6,'sine',.008);if(e===6)tone(mus,beatT,311,.34,293,.09,'sawtooth',.02)}
    beat++;beatT+=hot?.25:.34}}
- if((gull-=dt)<0){gull=rnd(9,24);if(O.sound){const p=AC.createGain();p.gain.value=.05;p.connect(echo);p.connect(master);const n=2+Math.random()*3|0,h=rnd(900,1250);let s;for(let i=0;i<n;i++)s=tone(p,t+i*.27,h*1.25,.22,h*.8,.8,'sawtooth',.04);s.onended=()=>p.disconnect()}}
+ if((gull-=dt)<0){gull=rnd(8,20);if(O.sound)ambient(t)}
+ if(G.mode==='game'&&P.hp>0){if(wasAir&&!P.air)snd('land');wasAir=P.air}else wasAir=0;
  if(G.mode==='game'&&!G.paused){if(P.hp>0&&P.hp<=25&&G.phase==='live'&&(G.hb=(G.hb||0)-dt)<0){G.hb=.95;snd('heart')}
   const n=Math.ceil(G.t);if(n!==G.lt){G.lt=n;if(G.phase==='buy'&&n<4&&n>0||G.phase==='live'&&!G.b&&n<=10&&n>0)snd('tick')}}}
 
@@ -711,7 +732,7 @@ function shoot(a,extra=0){const k=wk(a),w=wp(a),m=a.ammo[k];if(a.cool>0||a.rl>0|
  const s=fwd(a.yaw-.35,a.pitch-.12);if(!w.melee)tracer(new T.Vector3(ox+s[0]*.6,oy-.1,oz+s[2]*.6),far);
  snd(k,a.human?undefined:a.x,a.z,a.human?.55:w.quiet?.4:.8);if(NET.on)netShot(a,k,far,total,br);if(br.size){if(NET.cl)breakIt([...br.keys()].filter(i=>BR[i].glass));else brHurt([...br],a)}if(!w.quiet){a.sh0=G.time;a.shx=a.x;a.shz=a.z}
  a.heat=Math.min(3,a.heat+.45);a.fl=w.melee?0:.045;
- if(a===P&&!w.melee)stat('shots');if(a===P&&!w.melee&&total.size){stat('hits');if([...total.values()].some(q=>q.h))stat('heads')}
+ if(a===P&&!w.melee){stat('shots');snd('casing')}if(a===P&&!w.melee&&total.size){stat('hits');if([...total.values()].some(q=>q.h))stat('heads')}
  alertBots(a,w);
  if(a.human){a.pitch=clamp(a.pitch+w.k*(a.crouch?.7:1),-1.5,1.5);a.yaw+=rnd(-.4,.4)*w.k;a.kick=1;rumble(w.k*14,60)}
  if(!NET.cl)total.forEach((q,e)=>hurt(e,q.d,a,q.h));return true}
@@ -1029,6 +1050,7 @@ $('bready').onclick=()=>{closeBuy();if(NET.cl)toHostMsg(['rdy']);else if(G.phase
 $('bres').onclick=()=>{if(G.mode==='over'){hide('pause');newMatch()}else resume()};
 $('bquit').onclick=()=>{if(NET.on){netLeave();return}saved=G.mode!=='game'?null:G.gm==='range'?saved:snap();$('bcont').hidden=!saved;toMenu()};
 const toMenu=()=>{for(const i of['pause','buy','set','keys','setup'])$(i).hidden=true;G.mode='menu';G.paused=false;$('hud').hidden=true;clearFx();rankUI();questBtn();modeUI();show('menu')};
+addEventListener('click',e=>{if(e.isTrusted&&e.target.closest?.('.panel button'))snd('ui')});
 for(const n of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(n,e=>{if(e.isTrusted)audio()},{capture:true,passive:true}); // Safari gibt Ton erst beim Loslassen frei
 addEventListener('click',e=>{const b=e.target.closest?.('.panel button');if(b&&!b.id.startsWith('s-')&&!b.classList.contains('pm'))snd('ok')},true);
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend()?.catch?.(()=>{});else AC.resume()?.catch?.(()=>{})});
@@ -1076,7 +1098,7 @@ function player(dt,pr){const a=P,w=wp(a);let mx=0,my=0,fire=0,ads=0,use=0,jump=0
  const u=use&&canUse(a);a.uq=!!u;if(u)doUse(a,dt);else a.use=0;
  {if(!use)a.took=false;const l=use&&!u&&!a.took&&lootAt(a);if(l){a.take=(a.take||0)+dt;if(a.take>=.35){takeGun(a,l);a.took=true}}else a.take=0} // kurz tippen lädt nach, halten hebt auf
  const fr=G.phase==='buy'||u,sp=5.3*w.mv*(RS()&&G.car===0?.88:1)*(a.crouch?.45:1)*(1-.35*a.ads),s=Math.sin(a.yaw),c=Math.cos(a.yaw),vx=fr?0:(mx*c+my*s)*sp,vz=fr?0:(-mx*s+my*c)*sp,k=Math.min(1,dt*(a.air?2.5:11));
- a.lx+=(vx-a.lx)*k;a.lz+=(vz-a.lz)*k;if(jump&&!a.air&&!fr){a.vy=6.9;a.air=1;crouchPad=0}
+ a.lx+=(vx-a.lx)*k;a.lz+=(vz-a.lz)*k;if(jump&&!a.air&&!fr){snd('jump');a.vy=6.9;a.air=1;crouchPad=0}
  move(a,a.lx*dt,a.lz*dt,dt);
  if(fire&&!u&&G.phase!=='buy'&&(w.auto||!a.pf))shoot(a);a.pf=fire}
 
