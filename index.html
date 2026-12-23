@@ -910,9 +910,9 @@ const dz=v=>{const a=Math.abs(v),d=O.dead;return a<d?0:Math.sign(v)*Math.min(1,(
 let frozen=0;const calmPad=()=>({ax:[0,0,0,0],now:Array(17).fill(false),hit:()=>false});
 function padLost(t){$('pad').textContent=t;crouchPad=0;if(G.mode==='game'&&!openPanel()){pause();$('pnote').textContent=t+' Drücke die PS-Taste. Hilft das nicht: Controller im Bluetooth-Menü trennen und neu verbinden.'}}
 function isFrozen(p,ax,now,dt){const still=track(p),push=ax.map(Math.abs),mx=Math.max(...push);const ok=()=>{if(frozen){frozen=0;if($('pnote').textContent)$('pnote').textContent='Controller ist wieder da.';$('pad').textContent='Controller erkannt.'}return false};if(!mx&&!now[7])return ok();
- const full=mx>.97||!mx,lim=full?6:2.5;if(still<lim)return ok();
+ const full=mx>.97||!mx,lim=full?30:12;if(still<lim)return ok();
  if(!frozen){frozen=1;if(G.mode==='game'&&!openPanel())msg('Controller sendet nichts Neues',2.5)}
- if(frozen===1&&still>lim+2.5){frozen=2;padLost('Controller antwortet nicht mehr.')}return true}
+ if(frozen===1&&still>lim+3){frozen=2;padLost('Controller antwortet nicht mehr.')}return true}
 function padRead(dt){padClock+=dt;const p=choose();if((infoT-=dt)<0){infoT=.1;if(!$('setup').hidden||!p)padInfo(p)}
  if(!p){if(cal){cal=null;$('cstep').textContent='Controller getrennt.';calUi()}if(padIdx>=0){padIdx=-1;frozen=0;padLost('Controller getrennt.')}return null}
  if(padIdx!==p.index){padIdx=p.index;frozen=0;if($('pnote').textContent)$('pnote').textContent='Controller ist wieder da.';prev=Array(17).fill(true);$('pad').textContent=(isPS(p)?'PlayStation-Controller':'Controller')+' erkannt.';names(p);dev='pad';ui();autoSel()}
