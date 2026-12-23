@@ -45,7 +45,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 #top .big{font-size:26px;min-width:62px;text-align:center}
 .s{font-size:24px}.pips{display:flex;gap:3px}.pips svg{width:17px;height:20px;fill:currentColor}.pips .x{fill:none;stroke:#8b9599;stroke-width:3}
 #s0,#p0{color:#7fe3d6}#s1,#p1{color:#ff8be6}
-#radar{left:6px;top:6px;width:136px;height:136px}#pings{inset:0;overflow:hidden}.pg{position:absolute;left:0;top:0}.pg i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;background:var(--c);border:3px solid #fff;border-radius:3px;rotate:45deg;box-shadow:0 0 5px #0d3a42}.pg b{position:absolute;top:15px;translate:-50% 0;white-space:nowrap;font-size:14px;background:#0d3a42d9;color:var(--c);border-radius:5px;padding:1px 7px;text-shadow:none}
+#radar{left:6px;top:6px;width:136px;height:136px}#pings{inset:0;overflow:hidden}#diag{left:150px;right:8px;top:48px;font:700 13px/1.35 ui-monospace,monospace;white-space:pre-wrap;background:#0d3a42e6;border-radius:6px;padding:5px 8px;text-shadow:none}.pg{position:absolute;left:0;top:0}.pg i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;background:var(--c);border:3px solid #fff;border-radius:3px;rotate:45deg;box-shadow:0 0 5px #0d3a42}.pg b{position:absolute;top:15px;translate:-50% 0;white-space:nowrap;font-size:14px;background:#0d3a42d9;color:var(--c);border-radius:5px;padding:1px 7px;text-shadow:none}
 #toast{position:fixed;z-index:32;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:min(520px,90vw);background:var(--sun);color:var(--ink);font-weight:700;text-align:center;border-radius:8px;padding:8px 14px;pointer-events:none}
 #qlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px 24px}#qlist h3{display:inline;font-size:20px;margin:0 10px 0 0}#qlist p{margin:6px 0;font-size:14px}.q{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid #0d3a4233;line-height:1.25}.q>b{white-space:nowrap}.q>div{grid-column:1/3;height:8px;border:2px solid var(--ink);border-radius:5px;background:#fff;overflow:hidden}.q i{display:block;height:100%;background:var(--teal)}.q.ok i{background:var(--sun)}
 #bomb{left:10px;top:170px;display:flex;align-items:center;gap:6px;font-size:16px}#bomb svg{width:28px;height:28px}
@@ -96,7 +96,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 <canvas id="v"></canvas>
 <div id="hud" hidden>
 <div id="scope" hidden></div><div id="hurt"></div><div id="blind"></div><div id="dir"></div>
-<canvas id="radar" width="264" height="264"></canvas><div id="pings"></div>
+<canvas id="radar" width="264" height="264"></canvas><div id="pings"></div><div id="diag" hidden></div>
 <div id="top"><span class="pips" id="p0"></span><span class="big s" id="s0">0</span><span class="big" id="time">0:00</span><span class="big s" id="s1">0</span><span class="pips" id="p1"></span></div>
 <div id="cash"></div><div id="micon" hidden>Mikro an</div><div id="bomb" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v28M2 16h28M6 6l20 20M26 6 6 26" stroke="#ff7a57" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="16" r="10" fill="#1c333b" stroke="#fff" stroke-width="1.5"/><path d="M6 16h20" stroke="#d9a441" stroke-width="4"/></svg><span id="objn">Bombe</span></div><div id="feed"></div><div id="msg" class="big"></div><div id="hint"></div><div id="bar" hidden><i></i></div>
 <div id="x"><i></i><i></i><i></i><i></i></div><div id="hit"></div>
@@ -604,7 +604,7 @@ function audioTick(dt){const on=AC&&AC.state==='running';if((tapT-=dt)<0){tapT=.
 
 /* ---------- Zustand ---------- */
 const LV=[{n:'Leicht',react:.75,turn:3.2,err:.06},{n:'Mittel',react:.45,turn:5,err:.036},{n:'Schwer',react:.24,turn:8,err:.019}];
-const O={diff:0,sens:1,vert:1,adsens:1,dead:.14,inv:0,assist:1,sound:1,music:1,rumble:1,mark:1,radar:1,map:0,sharp:1,mode:'bomb'};try{Object.assign(O,JSON.parse(localStorage.getItem('salzhafen')||'{}'))}catch(e){}
+const O={diff:0,sens:1,vert:1,adsens:1,dead:.14,inv:0,assist:1,sound:1,music:1,rumble:1,mark:1,radar:1,diag:0,map:0,sharp:1,mode:'bomb'};try{Object.assign(O,JSON.parse(localStorage.getItem('salzhafen')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('salzhafen',JSON.stringify(O))}catch(e){}};
 const NAMES=['Du','Fiete','Juna','Momo','Kalle','Rosa','Pelle','Wanda'],WIN=6,HALF=5;
 const mk=i=>({i,name:NAMES[i],team:i<4?0:1,human:i===0,x:0,y:0,z:0,vy:0,yaw:0,pitch:0,hp:0,armor:0,money:800,own:[ 'spatz',null],slot:0,ammo:{},cool:0,rl:0,k:0,d:0,heat:0,frag:0,smoke:0,flash:0,molo:0,blind:0,kit:0,use:0,speed:0,step:0,crouch:0,spot:-9,f:i?figure(i<4?0:1):null});
@@ -910,6 +910,10 @@ const dz=v=>{const a=Math.abs(v),d=O.dead;return a<d?0:Math.sign(v)*Math.min(1,(
 let frozen=0;const calmPad=()=>({ax:[0,0,0,0],now:Array(17).fill(false),hit:()=>false});
 function padLost(t){$('pad').textContent=t;crouchPad=0;if(G.mode==='game'&&!openPanel()){pause();$('pnote').textContent=t+' Drücke die PS-Taste. Hilft das nicht: Controller im Bluetooth-Menü trennen und neu verbinden.'}}
 function isFrozen(p,ax,now,dt){const still=track(p),mx=Math.max(...ax.map(Math.abs));if(!mx&&!now[7]||still<45){frozen=0;return false}frozen=1;return true} // nie pausieren: ein ruhig gehaltener Stick sah wie ein Abriss aus. Erst nach 45 s ohne jede Änderung läuft die Figur nicht mehr weiter
+let diagT=0;function diag(dt){const e=$('diag');e.hidden=!O.diag||G.mode!=='game';if(e.hidden||(diagT-=dt)>0)return;diagT=.2;const L=pads().filter(Boolean),N=['✕','○','□','△','L1','R1','L2','R2','Share','Options','L3','R3','hoch','runter','links','rechts','PS'];
+ const rows=L.map(p=>{const n=norm(p),l=padLog.get(p.index);return`${p.index===padIdx?'▶':' '}Gerät ${p.index}${p.connected?'':' (weg)'}: neu vor ${l?Math.round(padClock-l.t):'?'} s · Sticks ${n.ax.map(v=>v.toFixed(1)).join(' ')} · ${N.filter((_,i)=>n.b[i]).join(' ')||'keine Taste'}`});
+ const why=[G.paused&&'Pause',openPanel()&&'Fenster offen: '+openPanel().id,P.hp<=0&&'ausgeschaltet',G.phase==='buy'&&'Kaufzeit',P.uq&&'Bombe wird bedient',frozen&&'45 s nichts Neues'].filter(Boolean).join(', ');
+ e.textContent=(rows.join('\n')||'Kein Controller gemeldet')+`\nSteuerung: ${dev} · Laufen blockiert: ${why||'nein'}`}
 function padRead(dt){padClock+=dt;const p=choose();if((infoT-=dt)<0){infoT=.1;if(!$('setup').hidden||!p)padInfo(p)}
  if(!p){if(cal){cal=null;$('cstep').textContent='Controller getrennt.';calUi()}if(padIdx>=0){padIdx=-1;frozen=0;padLost('Controller getrennt.')}return null}
  if(padIdx!==p.index){padIdx=p.index;frozen=0;if($('pnote').textContent)$('pnote').textContent='Controller ist wieder da.';prev=Array(17).fill(true);$('pad').textContent=(isPS(p)?'PlayStation-Controller':'Controller')+' erkannt.';names(p);dev='pad';ui();autoSel()}
@@ -949,7 +953,7 @@ function openBuy(){if(G.gm==='ladder'||!(G.phase==='buy'||DM()&&G.phase==='live'
 function closeBuy(){if(!$('buy').hidden)hide('buy')}
 /* Regler: Schlüssel, Name, kleinster und größter Wert, Schritt, Standard (alles in Prozent) */
 const SL=[['sens','Tempo der Sicht',10,300,5,100],['vert','Hoch/runter-Tempo',20,200,5,100],['adsens','Tempo beim Zielen',10,200,5,100],['assist','Zielhilfe',0,150,5,100],['dead','Stick-Totzone',2,40,1,14],['sound','Lautstärke',0,100,5,100],['music','Musik',0,100,5,100],['rumble','Vibration',0,100,5,100],['sharp','Bildschärfe',50,130,5,100]];
-const TG=[['inv','Hoch/Runter',['normal','umgekehrt']],['mark','Gegner-Pfeil',['aus','an']],['radar','Minikarte',['ganze Karte','nah, dreht sich mit']]];
+const TG=[['inv','Hoch/Runter',['normal','umgekehrt']],['mark','Gegner-Pfeil',['aus','an']],['radar','Minikarte',['ganze Karte','nah, dreht sich mit']],['diag','Controller-Anzeige',['aus','an (zur Fehlersuche)']]];
 $('opts').innerHTML=SL.map(([k,n,a,b,st])=>`<div class="sl" id="o-${k}" tabindex="-1"><label for="r-${k}">${n}</label><output id="v-${k}"></output><button class="pm" data-k="${k}" data-d="-1" aria-label="${n} weniger">−</button><input type="range" id="r-${k}" min="${a}" max="${b}" step="${st}"><button class="pm" data-k="${k}" data-d="1" aria-label="${n} mehr">+</button></div>`).join('');
 $('toggles').innerHTML=TG.map(([k,n])=>`<button id="o-${k}"><b>${n}</b><span></span></button>`).join('')+'<button id="o-reset"><b>Standardwerte</b><span>alles zurücksetzen</span></button>';
 const pct=k=>Math.round(O[k]*100);
@@ -1400,6 +1404,7 @@ function loop(now){requestAnimationFrame(loop);if(resize){resize=false;size()} /
  if(NET.on)netFrame(raw);
  audioTick(dt);if(!(crawl&&(G.mode==='menu'||openPanel())&&now-lastDraw<900)){lastDraw=now;draw(G.paused?0:dt)} // sehr langsame Geräte: im Menü selten zeichnen, damit Tippen sofort wirkt
  if(G.mode==='game')hud(dt);
+ diag(raw);
  tune(raw)}
 const start=d=>{if(d?.score){saved=d;$('bcont').hidden=false}};
 const hot=window.claude?.hot;try{hot?.snapshot?.(()=>G.mode==='game'&&!NET.on?snap():saved||{});hot?.ready?hot.ready(start):start(hot?.data)}catch(e){}
