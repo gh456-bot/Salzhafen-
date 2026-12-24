@@ -97,7 +97,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 #stick{position:absolute;width:110px;height:110px;margin:-55px;border:2px solid #fff9;border-radius:50%;background:#0d3a4233}
 #stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff6eacc}
 /* Bild bis an den Rand, Knöpfe und Anzeigen bleiben neben der Aussparung */
-#hud{left:var(--sl);right:var(--sr)}#hud>#blind,#hud>#hurt,#hud>#scope,#hud>#pings{left:calc(-1*var(--sl));right:calc(-1*var(--sr))}#touch button{margin-left:var(--sl);margin-right:var(--sr)}#menu{padding-left:calc(24px + var(--sl));width:min(calc(400px + var(--sl)),100%)}#ph{right:calc(8px + var(--sr))}
+#hud{left:var(--sl);right:var(--sr)}#hud>#blind,#hud>#hurt,#hud>#scope,#hud>#pings{left:calc(-1*var(--sl));right:calc(-1*var(--sr))}#touch button{margin-left:var(--sl);margin-right:var(--sr)}#menu{padding-left:calc(16px + var(--sl));width:min(calc(600px + var(--sl)),100%)}#ph{right:calc(8px + var(--sr))}
+#menu{gap:5px;padding-top:8px;padding-bottom:8px;padding-right:16px}#mhead{display:flex;gap:16px;align-items:center}#mhead h1{font-size:28px;margin:0;white-space:nowrap}#mhead #rank{flex:1;font-size:13px}#pad,#mdesc{font-size:12.5px;line-height:1.25}#menu #minfo{display:none}
+#mcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mcol{display:flex;flex-direction:column;gap:5px;background:#0d3a4212;border-radius:10px;padding:6px}.mcol h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+#menu button{font-size:15px;text-align:center;padding:4px 6px;min-height:34px;line-height:1.1}#menu #bplay{min-height:40px;font-size:17px}#mfoot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:599px){#mcols{grid-template-columns:1fr}#mhead h1{font-size:28px}}
 #turn{position:fixed;z-index:15;left:0;right:0;bottom:0;padding:8px;text-align:center;background:var(--sun);display:none}
 @media(orientation:portrait) and (max-width:600px){#feed{top:56px;max-width:45vw}#radar{width:112px;height:112px;top:50px}#cash{top:164px}#bomb{top:190px}#tp{left:122px;top:52px}#td{left:122px;top:106px}#menu:not([hidden])~#turn{display:block}}
 @media(max-height:420px){#menu{gap:7px;padding-block:12px}#menu h1{font-size:44px}.sheet h2{font-size:26px}}
@@ -115,24 +119,16 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 <button id="tf">Feuer</button><button id="ta">Zielen</button><button id="tj">Sprung</button><button id="tc">Ducken</button><button id="tr">Laden</button><button id="tw">Waffe</button><button id="tg">Werfen</button><button id="ts">Granate wechseln</button><button id="tz">Ping</button><button id="tp">II</button><button id="tsh" hidden>Waffen wählen</button><button id="tskip" hidden>Weiter</button><button id="td" hidden>Bombe ablegen</button></div>
 
 <div class="panel" id="menu">
-<h1>Tactic Shooter</h1>
-<div id="rank"><b id="rname"></b><span id="rtxt"></span><div id="rbar"><i></i></div></div>
+<div id="mhead"><h1>Tactic Shooter</h1><div id="rank"><b id="rname"></b><span id="rtxt"></span><div id="rbar"><i></i></div></div></div>
 <p style="font-weight:700" id="pad" role="status">Controller verbinden und eine Taste drücken.</p>
-<button class="main" id="bplay">Match starten</button>
-<button id="bintro">Einführung</button>
-<button id="bmp">Mit Freunden spielen</button>
-<button id="bcont" hidden>Match fortsetzen</button>
-<button id="bmode"></button>
-<p id="mdesc" style="font-size:15px;margin-top:-6px"></p>
-<button id="bquest"></button>
-<button id="bcrate">Kisten und Skins</button>
-<div id="more"><button id="brange">Schießstand</button><button id="bfit">Outfits</button><button id="bstats">Statistik</button></div>
-<button id="bmap"></button>
-<p id="minfo" style="font-size:15px;margin-top:-6px"></p>
-<button id="bdiff"></button>
-<button id="bset">Einstellungen</button>
-<button id="bkeys">Steuerung</button>
-<button id="bpad">Controller einrichten</button>
+<div id="mcols">
+<div class="mcol"><h3>Spielen</h3><button class="main" id="bplay">Match starten</button><button id="bcont" hidden>Match fortsetzen</button><button id="bmp">Mit Freunden spielen</button><button id="brange">Schießstand</button><button id="bintro">Einführung</button></div>
+<div class="mcol"><h3>Match wählen</h3><button id="bmode"></button><button id="bmap"></button><button id="bdiff"></button></div>
+<div class="mcol"><h3>Deine Sachen</h3><button id="bcrate">Kisten und Skins</button><button id="bfit">Outfits</button><button id="bquest"></button><button id="bstats">Statistik</button></div>
+</div>
+<p id="mdesc"></p>
+<p id="minfo"></p>
+<div id="mfoot"><button id="bset">Einstellungen</button><button id="bkeys">Steuerung</button><button id="bpad">Controller einrichten</button></div>
 </div>
 <div class="panel sheet" id="mp" hidden><h2>Mit Freunden spielen</h2><p id="mpmsg" role="status" hidden></p>
 <div id="mp-name"><label for="mpname">Dein Name</label><input id="mpname" maxlength="12" autocomplete="off" placeholder="Name eingeben"></div>
@@ -993,7 +989,7 @@ function padRead(dt){padClock+=dt;const p=choose();if((infoT-=dt)<0){infoT=.1;if
   if(pn.id==='buy'&&(hit(4)||hit(5))){tabStep(hit(5)?1:-1);prev=now;return null}
   if(Math.abs(ax[3])>.2)pn.scrollTop+=ax[3]*700*dt;if(sel?.classList.contains('sl')){const h=now[15]||x>.5?1:now[14]||x<-.5?-1:0;if(d&&d[0])d=null; // Regler: halten läuft weiter, erst langsam, dann schnell
    if(!h)slT=slN=0;else if((slT-=dt)<=0){slT=slN++?slN>12?.03:.08:.35;step(sel.id.slice(2),h)}}
-  if(d){if(d[0]&&sel?.id==='bmap'){cycleMap(d[0]);snd('ui')}else if(d[0]&&sel?.id==='bmode'){cycleMode(d[0]);snd('ui')}else if(d[0]&&sel?.id==='bdiff')sel.click();else nav(pn,d)}if(hit(0)){if(sel&&pn.contains(sel)){if(sel.tagName==='BUTTON')sel.click()}else autoSel()}else if(hit(1)||hit(9))back(pn);
+  if(d){nav(pn,d)}if(hit(0)){if(sel&&pn.contains(sel)){if(sel.tagName==='BUTTON')sel.click()}else autoSel()}else if(hit(1)||hit(9))back(pn);
   prev=now;return null}
  prev=now;return r}
 function nav(pn,[dx,dy]){const L=[...pn.querySelectorAll('button:not(.pm),.sl')].filter(b=>!b.closest('[hidden]')),c=dev==='pad'?sel:document.activeElement?.closest('.sl')||document.activeElement;if(!L.includes(c)){dev==='pad'?setSel(L[0]):L[0]?.focus();return}const r=c.getBoundingClientRect(),X=r.left+r.width/2,Y=r.top+r.height/2;let best=null,bs=1e9;
@@ -1348,7 +1344,7 @@ function ev(id,n=1){if(G.gm==='range'&&G.mode==='game'||!QD[id]||!(n>0))return;l
     if(!s.all&&s.l.every(e=>e.n>=qGoal(e,w))){s.all=1;O.bonus[w?'e':'s']++;t='Alle '+(w?'Wochenaufgaben':'Tagesaufgaben')+' geschafft! Du hast eine '+(w?'Meisterkiste':'Glückskiste')}toast(t);snd('win');rankUI()}}});if(ch){save();questBtn()}}
 /* Gutschrift an den Menschen hinter einer Figur, auch auf dem anderen Gerät */
 const credit=(a,id,n=1)=>{if(a===P)ev(id,n);else if(a.rem)send(a.rem.c,['ev',id,n])};
-const questBtn=()=>{const L=quests(),n=L.reduce((s,q,w)=>s+q.l.filter(e=>e.n>=qGoal(e,w)).length,0);$('bquest').textContent=`Aufgaben: ${n} von 6 geschafft`};
+const questBtn=()=>{const L=quests(),n=L.reduce((s,q,w)=>s+q.l.filter(e=>e.n>=qGoal(e,w)).length,0);$('bquest').textContent=`Aufgaben ${n} von 6`};
 const span=ms=>{const h=Math.ceil(ms/36e5);return h>47?Math.floor(h/24)+' Tagen':h>1?h+' Stunden':'einer Stunde'};
 function questUI(){const L=quests(),d=new Date(),m=monday(d),end=[new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),new Date(m.getFullYear(),m.getMonth(),m.getDate()+7)];
  $('qlist').innerHTML=L.map((s,w)=>`<div><h3>${w?'Diese Woche':'Heute'}</h3><small>Neue in ${span(end[w]-d)}</small>${s.l.map(q=>{const g=qGoal(q,w),ok=q.n>=g;return`<div class="q${ok?' ok':''}"><span>${qText(q,w)}</span><b>${ok?'Geschafft':q.n+' / '+g}</b><div><i style="width:${q.n/g*100}%"></i></div></div>`}).join('')}<p>Je +${QX[w]} Rangpunkte. Alle drei: ${w?'Meisterkiste (Episch oder Legendär)':'Glückskiste (mindestens Selten)'}${s.all?', schon bekommen':''}.</p></div>`).join('');
